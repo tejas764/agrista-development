@@ -1,0 +1,296 @@
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
+
+import { useFeature } from "@/lib/features";
+import { useAuth } from "@/lib/auth";
+import { useLang } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
+import { MitraAiLogo } from "@/components/mitra-ai-logo";
+
+const DeferredMitraAI = lazy(() =>
+  import("@/components/mitra-ai").then((module) => ({
+    default: module.MitraAI,
+  })),
+);
+
+const ORB_STORAGE_KEY = "market-mitra-mitra-orb-v2";
+const ORB_SIZE_DESKTOP = 64;
+const ORB_SIZE_MOBILE = 56;
+
+type Position = { x: number; y: number };
+
+const openLabel = {
+  en: "Open Mitra",
+  mr: "मित्र उघडा",
+  hi: "मित्र खोलें",
+} as const;
+
+function clampOrbPosition(position: Position): Position {
+  const size = window.innerWidth >= 1024 ? ORB_SIZE_DESKTOP : ORB_SIZE_MOBILE;
+
+  return {
+    x: Math.min(Math.max(position.x, 8), Math.max(8, window.innerWidth - size - 8)),
+    y: Math.min(Math.max(position.y, 8), Math.max(8, window.innerHeight - size - 8)),
+  };
+}
+
+function readOrbPosition(): Position | null {
+  try {
+    const raw = window.localStorage.getItem(ORB_STORAGE_KEY);
+    if (!raw) return null;
+
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      !("x" in parsed) ||
+      !("y" in parsed) ||
+      typeof parsed.x !== "number" ||
+      typeof parsed.y !== "number"
+    ) {
+      return null;
+    }
+
+    return { x: parsed.x, y: parsed.y };
+  } catch {
+    return null;
+  }
+}
+
+function defaultOrbPosition(hasBottomNav: boolean): Position {
+  const size = window.innerWidth >= 1024 ? ORB_SIZE_DESKTOP : ORB_SIZE_MOBILE;
+  const bottomSpace = hasBottomNav ? 104 : 24;
+
+  return {
+    x: Math.max(12, window.innerWidth - size - 24),
+    y: Math.max(12, window.innerHeight - size - bottomSpace),
+  };
+}
+
+function saveOrbPosition(position: Position) {
+  try {
+    window.localStorage.setItem(ORB_STORAGE_KEY, JSON.stringify(position));
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+}
+
+function LauncherOrb({
+  position,
+  hideOrb,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onClick,
+}: {
+  position: Position | null;
+  hideOrb: boolean;
+  onPointerDown: React.PointerEventHandler<HTMLButtonElement>;
+  onPointerMove: React.PointerEventHandler<HTMLButtonElement>;
+  onPointerUp: React.PointerEventHandler<HTMLButtonElement>;
+  onClick: React.MouseEventHandler<HTMLButtonElement>;
+}) {
+  const { lang } = useLang();
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      aria-label={openLabel[lang]}
+      aria-expanded={false}
+      aria-hidden={hideOrb}
+      tabIndex={hideOrb ? -1 : 0}
+      style={
+        position
+          ? {
+              left: `${position.x}px`,
+              top: `${position.y}px`,
+              right: "auto",
+              bottom: "auto",
+            }
+          : undefined
+      }
+      className={[
+        "group fixed z-[60] grid place-items-center",
+        "size-14 lg:size-16",
+        "touch-none select-none",
+        "cursor-grab active:cursor-grabbing",
+        "rounded-full",
+        "bg-transparent",
+        "transition-all duration-300",
+        "hover:scale-110 hover:-translate-y-1",
+        "active:scale-95 active:translate-y-0",
+        hideOrb ? "pointer-events-none scale-90 opacity-0" : "opacity-100",
+      ].join(" ")}
+    >
+      {/* Sleek Intelligent Hover Tooltip Badge */}
+      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-200/90 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-800 opacity-0 shadow-[0_4px_12px_rgba(0,0,0,0.08)] backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100 flex items-center gap-1.5">
+        <span className="size-1.5 rounded-full bg-emerald-600 shadow-[0_0_4px_#059669]" />
+        <span>Mitra AI</span>
+      </span>
+
+      <MitraAiLogo size="lg" active={false} pulse={true} withOrb={true} />
+    </button>
+  );
+}
+
+export function MitraAILauncher() {
+  const { session, user } = useAuth();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const flag = useFeature("mitra_ai");
+  const [activated, setActivated] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [position, setPosition] = useState<Position | null>(null);
+  const [keyboardInset, setKeyboardInset] = useState(0);
+  const dragRef = useRef({
+    active: false,
+    moved: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+  });
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const updateDesktop = () => setIsDesktop(media.matches);
+    updateDesktop();
+    media.addEventListener("change", updateDesktop);
+
+    return () => media.removeEventListener("change", updateDesktop);
+  }, []);
+
+  useEffect(() => {
+    const saved = readOrbPosition();
+    setPosition(
+      clampOrbPosition(
+        saved ??
+          defaultOrbPosition(pathname !== "/" && !pathname.startsWith("/admin")),
+      ),
+    );
+  }, [isDesktop, pathname]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const update = () => {
+      const inset = Math.max(
+        0,
+        window.innerHeight - viewport.height - viewport.offsetTop,
+      );
+      const next = inset > 80 ? Math.round(inset) : 0;
+      setKeyboardInset((current) => (current === next ? current : next));
+    };
+
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+
+    const handleResize = () => {
+      setPosition((current) => {
+        if (!current) return current;
+        const next = clampOrbPosition(current);
+        saveOrbPosition(next);
+        return next;
+      });
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [isDesktop]);
+
+  if (!session || !user || pathname.startsWith("/admin") || flag?.enabled === false) return null;
+
+  if (activated) {
+    return (
+      <Suspense
+        fallback={
+          <>
+            <LauncherOrb
+              position={position}
+              hideOrb={keyboardInset > 0}
+              onPointerDown={() => {}}
+              onPointerMove={() => {}}
+              onPointerUp={() => {}}
+              onClick={() => {}}
+            />
+            <span className="sr-only" role="status">
+              Preparing your AI agriculture assistant
+            </span>
+          </>
+        }
+      >
+        <DeferredMitraAI initialOpen />
+      </Suspense>
+    );
+  }
+
+  return (
+    <LauncherOrb
+      position={position}
+      hideOrb={keyboardInset > 0}
+      onPointerDown={(event) => {
+        if (!position) return;
+        dragRef.current = {
+          active: true,
+          moved: false,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          originX: position.x,
+          originY: position.y,
+        };
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        const drag = dragRef.current;
+        if (!drag.active || drag.pointerId !== event.pointerId) return;
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) drag.moved = true;
+        setPosition(
+          clampOrbPosition({ x: drag.originX + dx, y: drag.originY + dy }),
+        );
+      }}
+      onPointerUp={(event) => {
+        const drag = dragRef.current;
+        if (!drag.active || drag.pointerId !== event.pointerId) return;
+        drag.active = false;
+        setPosition((current) => {
+          if (!current) return current;
+          const next = clampOrbPosition(current);
+          saveOrbPosition(next);
+          return next;
+        });
+        try {
+          event.currentTarget.releasePointerCapture?.(event.pointerId);
+        } catch {
+          // Pointer capture may already be released.
+        }
+      }}
+      onClick={(event) => {
+        if (dragRef.current.moved) {
+          dragRef.current.moved = false;
+          event.preventDefault();
+          return;
+        }
+        track("mitra_ai_opened");
+        setActivated(true);
+      }}
+    />
+  );
+}
