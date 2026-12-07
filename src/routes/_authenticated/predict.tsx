@@ -1,3 +1,4 @@
+import { LocationCard } from "@/components/location-card";
 import { lazy, Suspense, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/_authenticated/predict")({
   validateSearch: searchSchema,
   head: () =>
     buildPageHead({
-      title: "Mandi Price Outlook | MarketMitra",
+      title: "Mandi Price Outlook | AgriVista",
       description:
         "Short-term mandi price outlook built from recorded APMC price history to support selling decisions.",
       path: "/predict",
@@ -59,8 +60,8 @@ function PredictPage() {
   const { crop: cropId, market: searchMarket, state: searchState, district: searchDistrict } = Route.useSearch();
   const { location } = useLocationContext();
 
-  const effectiveDistrict = searchDistrict || location?.district || "Nashik";
-  const effectiveState = searchState || location?.state || "Maharashtra";
+  const effectiveDistrict = searchDistrict || location?.district || "";
+  const effectiveState = searchState || location?.state || "";
   const effectiveMarket = searchMarket;
 
   const crop = findCrop(cropId) ?? crops[0]!;
@@ -82,12 +83,12 @@ function PredictPage() {
       district: effectiveDistrict,
       market: effectiveMarket,
     }),
-    enabled: Boolean(effectiveMarket),
+    enabled: Boolean(effectiveMarket && effectiveState && effectiveDistrict),
   });
 
   const historyQuery = useQuery({
     queryKey: ["history", crop.commodity, effectiveState, effectiveDistrict, effectiveMarket],
-    enabled: Boolean(effectiveMarket),
+    enabled: Boolean(effectiveMarket && effectiveState && effectiveDistrict),
     queryFn: () =>
       fetchPriceHistory({
         data: {
@@ -102,7 +103,7 @@ function PredictPage() {
 
   const predictionQuery = useQuery({
     queryKey: ["prediction", crop.commodity, effectiveState, effectiveDistrict, effectiveMarket],
-    enabled: Boolean(effectiveMarket),
+    enabled: Boolean(effectiveMarket && effectiveState && effectiveDistrict),
     queryFn: () =>
       predictPrice({
         data: {
@@ -119,6 +120,15 @@ function PredictPage() {
   const points = historyQuery.data?.points ?? [];
   const latestPrice = currentPriceQuery.data?.records[0]?.modalPrice ?? points.at(-1)?.modal;
   const prediction = predictionQuery.data;
+
+  if (!effectiveDistrict || !effectiveState) {
+    return (
+      <Screen>
+        <TopBar title={t("markets")} back="/crops" />
+        <LocationCard className="mx-auto mt-5 max-w-xl" />
+      </Screen>
+    );
+  }
 
   if (prediction?.ok !== true || latestPrice === undefined) {
     const waiting =
@@ -208,7 +218,7 @@ function PredictPage() {
                 </div>
                 <div>
                   <h2 className="font-display text-base sm:text-lg font-black text-foreground">
-                    Mitra AI 3-Day Mandi Price Outlook
+                    AgriVista AI 3-Day Mandi Price Outlook
                   </h2>
                   <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                     <Building2 className="size-3 text-primary" />

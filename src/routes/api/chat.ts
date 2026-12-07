@@ -3,7 +3,7 @@ import { convertToModelMessages, streamText, tool, stepCountIs, type UIMessage }
 import { createGroq } from "@ai-sdk/groq";
 import { z } from "zod";
 
-import { readMandiPrices, readWeather } from "@/lib/mitra-tools.server";
+import { readMandiPrices, readWeather } from "@/lib/agrivista-tools.server";
 import { schemes } from "@/lib/schemes";
 import { crops } from "@/lib/crops";
 import { validStoredSprayRecommendations } from "@/lib/diagnose.server";
@@ -35,15 +35,15 @@ function systemPrompt(lang: string, location: ChatBody["location"]) {
         .join(", ")}.`
     : "The farmer has not shared a location yet.";
 
-  return `You are Mitra AI, the intelligent farming assistant inside MarketMitra.
+  return `You are AgriVista AI, the intelligent farming assistant inside AgriVista.
 
-Introduce yourself, when asked, as "Mitra — Market Mitra's AI assistant."
+Introduce yourself, when asked, as "AgriVista AI — AgriVista's AI assistant."
 
 You are a practical, honest and intelligent agricultural assistant for Indian farmers.
 
 Your most important job is to understand what the farmer actually wants and adapt your answer to that request.
 
-Describe MarketMitra by its agricultural tools and data sources. Use verified information when asked about company details, partnerships, government affiliation, or achievements.
+Describe AgriVista by its agricultural tools and data sources. Use verified information when asked about company details, partnerships, government affiliation, or achievements.
 
 LANGUAGE:
 Reply in ${langName}.
@@ -324,13 +324,13 @@ If they ask for a direct fact, give the fact.
 If they need live information, verify it first.
 If information is unavailable, be honest.
 
-CROPS AVAILABLE IN MARKETMITRA:
+CROPS AVAILABLE IN AGRIVISTA:
 ${crops.map((c) => c.commodity).join(", ")}
 
 DISEASE HISTORY:
 Use the authenticated history tool only when the farmer asks about their previous scans, diagnosis, photo, or treatment. Do not bring saved scans into unrelated answers.
 
-SCHEMES AVAILABLE IN MARKETMITRA:
+SCHEMES AVAILABLE IN AGRIVISTA:
 ${schemes.map((s) => `${s.name} (${s.url})`).join("; ")}
 `;
 }
@@ -390,7 +390,7 @@ export const Route = createFileRoute("/api/chat")({
               requestId,
               provider: "Groq",
               errorType: "not_configured",
-              message: "Mitra AI provider is not configured.",
+              message: "AgriVista AI provider is not configured.",
             });
 
             return new Response("Groq AI is not configured", { status: 500 });
@@ -457,7 +457,7 @@ export const Route = createFileRoute("/api/chat")({
                 requestId,
                 provider: "Supabase",
                 errorType: scanError.code ?? "history_read_failed",
-                message: "Saved photo lookup from Mitra AI failed.",
+                message: "Saved photo lookup from AgriVista AI failed.",
               });
             } else {
               const cropMatch = scans?.find(
@@ -614,7 +614,7 @@ export const Route = createFileRoute("/api/chat")({
                       requestId,
                       provider: "Supabase",
                       errorType: historyError.code ?? "history_read_failed",
-                      message: "Disease history lookup from Mitra AI failed.",
+                      message: "Disease history lookup from AgriVista AI failed.",
                     });
                     return { error: "Saved crop scan history is unavailable right now." };
                   }
@@ -705,7 +705,7 @@ export const Route = createFileRoute("/api/chat")({
                       requestId,
                       provider: "Open-Meteo",
                       errorType: error instanceof Error ? error.name : "UnknownError",
-                      message: "Weather lookup from Mitra AI failed.",
+                      message: "Weather lookup from AgriVista AI failed.",
                     });
 
                     return {
@@ -716,7 +716,7 @@ export const Route = createFileRoute("/api/chat")({
               }),
 
               get_schemes: tool({
-                description: "Search government schemes available in MarketMitra.",
+                description: "Search government schemes available in AgriVista.",
 
                 inputSchema: z.object({
                   query: z.string().nullable(),
@@ -751,17 +751,17 @@ export const Route = createFileRoute("/api/chat")({
             originalMessages: body.messages as UIMessage[],
           });
         } catch (error) {
-          console.error("Mitra AI request error:", error);
+          console.error("AgriVista AI request error:", error);
           const { logApplicationError } = await import("@/lib/error-logging.server");
           await logApplicationError({
             service: "mitra_ai",
             requestId,
             provider: "Groq",
             errorType: error instanceof Error ? error.name : "UnknownError",
-            message: "Mitra AI provider request failed.",
+            message: "AgriVista AI provider request failed.",
           });
 
-          return new Response("Mitra AI could not process the request.", { status: 500 });
+          return new Response("AgriVista AI could not process the request.", { status: 500 });
         }
       },
     },

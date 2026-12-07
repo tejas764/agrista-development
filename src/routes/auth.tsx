@@ -20,9 +20,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { getOAuthCallbackUrl, getPostAuthRedirect } from "@/lib/auth-redirect";
 import { buildPageHead } from "@/lib/seo";
-import marketMitraLogo from "@/assets/marketmitra-logo-256.png";
+const agriVistaLogo = "/agrivista-mark.svg";
 
-const PENDING_AUTH_REDIRECT_KEY = "marketmitra.auth.post-auth-redirect";
+const PENDING_AUTH_REDIRECT_KEY = "agrivista.auth.post-auth-redirect";
 
 function readPendingAuthRedirect(): string | undefined {
   try {
@@ -43,9 +43,9 @@ function clearPendingAuthRedirect(): void {
 export const Route = createFileRoute("/auth")({
   head: () =>
     buildPageHead({
-      title: "Sign in | MarketMitra",
+      title: "Sign in | AgriVista",
       description:
-        "Sign in or create your MarketMitra account to access mandi prices, farm weather, crop tools, and agricultural schemes.",
+        "Sign in or create your AgriVista account to access mandi prices, farm weather, crop tools, and agricultural schemes.",
       path: "/auth",
       robots: "noindex, follow",
     }),
@@ -211,8 +211,8 @@ function AuthPage() {
               <div className="flex items-center gap-3">
                 <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-emerald-400/20 bg-white/[0.045] shadow-[0_0_35px_rgba(16,185,129,0.16)]">
                   <img
-                    src={marketMitraLogo}
-                    alt="Market Mitra"
+                    src={agriVistaLogo}
+                    alt="AgriVista"
                     className="h-10 w-10 object-contain"
                   />
 
@@ -220,7 +220,7 @@ function AuthPage() {
                 </div>
 
                 <div>
-                  <div className="text-xl font-bold tracking-tight">Market Mitra</div>
+                  <div className="text-xl font-bold tracking-tight">AgriVista</div>
 
                   <div className="mt-0.5 text-[10px] font-semibold tracking-[0.20em] text-emerald-400/80">
                     SELL SMARTER. EARN BETTER.
@@ -304,7 +304,7 @@ function AuthPage() {
                   </div>
                 </div>
 
-                {/* MITRA INTELLIGENCE CARD */}
+                {/* AGRIVISTA INTELLIGENCE CARD */}
                 <div className="group relative overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#08150f]/80 p-5 shadow-[0_18px_45px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-green-400/[0.18] hover:bg-[#0a1b13]">
                   <div className="absolute -right-12 -top-12 h-28 w-28 rounded-full bg-green-400/[0.06] blur-2xl transition-all duration-500 group-hover:bg-green-400/[0.12]" />
 
@@ -318,7 +318,7 @@ function AuthPage() {
                     </div>
 
                     <div className="mt-5">
-                      <div className="text-sm font-semibold text-white">Mitra Intelligence</div>
+                      <div className="text-sm font-semibold text-white">AgriVista Intelligence</div>
 
                       <div className="mt-1 text-xs leading-5 text-slate-500">
                         Agriculture intelligence built around farmers.
@@ -348,15 +348,15 @@ function AuthPage() {
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-emerald-400/[0.12] bg-emerald-500/[0.07]">
                         <img
-                          src={marketMitraLogo}
-                          alt="Market Mitra"
+                          src={agriVistaLogo}
+                          alt="AgriVista"
                           className="h-8 w-8 object-contain"
                         />
                       </div>
 
                       <div>
                         <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-slate-600">
-                          MarketMitra
+                          AgriVista
                         </div>
 
                         <div className="mt-0.5 text-sm font-semibold text-white">
@@ -369,7 +369,7 @@ function AuthPage() {
                       to="/about"
                       className="group flex items-center gap-1.5 text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300"
                     >
-                      About Market Mitra
+                      About AgriVista
                       <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </div>
@@ -401,14 +401,14 @@ function AuthPage() {
               <div className="mb-10 flex items-center justify-center gap-3 lg:hidden">
                 <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-emerald-400/20 bg-white/[0.045] shadow-[0_0_30px_rgba(16,185,129,0.15)]">
                   <img
-                    src={marketMitraLogo}
-                    alt="Market Mitra"
+                    src={agriVistaLogo}
+                    alt="AgriVista"
                     className="h-9 w-9 object-contain"
                   />
                 </div>
 
                 <div>
-                  <div className="text-lg font-bold">Market Mitra</div>
+                  <div className="text-lg font-bold">AgriVista</div>
 
                   <div className="text-[10px] font-semibold tracking-[0.16em] text-emerald-400/80">
                     SELL SMARTER. EARN BETTER.
@@ -429,8 +429,8 @@ function AuthPage() {
 
                 <p className="mt-3 text-sm leading-6 text-slate-500">
                   {isSignin
-                    ? "Sign in to continue to your Market Mitra dashboard."
-                    : "Create your Market Mitra account and start making smarter decisions."}
+                    ? "Sign in to continue to your AgriVista dashboard."
+                    : "Create your AgriVista account and start making smarter decisions."}
                 </p>
               </div>
 
@@ -603,7 +603,7 @@ function AuthPage() {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-[10px] uppercase tracking-[0.16em] text-slate-600">
-                      Market Mitra
+                      AgriVista
                     </div>
 
                     <div className="mt-1 text-sm font-semibold text-white">
@@ -623,7 +623,7 @@ function AuthPage() {
                   to="/"
                   className="text-xs text-slate-600 transition-colors hover:text-slate-400"
                 >
-                  Back to Market Mitra
+                  Back to AgriVista
                 </Link>
 
                 <span className="h-1 w-1 rounded-full bg-slate-700" />
@@ -634,7 +634,7 @@ function AuthPage() {
                 </span>
               </div>
               <p className="mt-8 hidden text-center text-[11px] font-medium tracking-[0.01em] text-slate-600 lg:block">
-                © 2026 MarketMitra. All rights reserved.
+                © 2026 AgriVista. All rights reserved.
               </p>
             </div>
           </div>

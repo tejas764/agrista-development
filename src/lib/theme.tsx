@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export const themes = [
+  { id: "harvest", label: "AgriVista Harvest", swatch: ["#3c281e", "#53623a", "#faf7ef"] },
   { id: "emerald", label: "Emerald Green", swatch: ["#0f8a55", "#3ec98a", "#f6fbf8"] },
   { id: "forest", label: "Forest Green", swatch: ["#1d5c3a", "#4f9f5f", "#f4f8f2"] },
   { id: "ocean", label: "Ocean Blue", swatch: ["#0d6ea8", "#3fb6dd", "#f3f8fc"] },
@@ -15,7 +16,7 @@ const STORAGE_KEY = "mm.theme";
 const DARK_THEMES: ThemeId[] = ["midnight"];
 
 type Ctx = { theme: ThemeId; setTheme: (t: ThemeId) => void };
-const ThemeContext = createContext<Ctx>({ theme: "emerald", setTheme: () => {} });
+const ThemeContext = createContext<Ctx>({ theme: "harvest", setTheme: () => {} });
 
 function apply(theme: ThemeId) {
   const root = document.documentElement;
@@ -24,11 +25,11 @@ function apply(theme: ThemeId) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeId>("emerald");
+  const [theme, setThemeState] = useState<ThemeId>("harvest");
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY) as ThemeId | null;
-    const next = stored && themes.some((t) => t.id === stored) ? stored : "emerald";
+    const next = stored && themes.some((t) => t.id === stored) ? stored : "harvest";
     setThemeState(next);
     apply(next);
   }, []);

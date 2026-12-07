@@ -1,4 +1,4 @@
-package app.marketmitra.android
+package app.agrivista.android
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,19 +9,19 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 
 object NotificationChannels {
-    const val GENERAL = "market_mitra_general_signature_v3"
-    const val MARKET = "market_mitra_market_signature_v3"
-    const val WEATHER = "market_mitra_weather_signature_v3"
-    const val SCHEMES = "market_mitra_schemes_signature_v3"
-    const val UPDATES = "market_mitra_updates_signature_v3"
-    const val SILENT = "market_mitra_silent_v3"
+    const val GENERAL = "agrivista_general_signature_v3"
+    const val MARKET = "agrivista_market_signature_v3"
+    const val WEATHER = "agrivista_weather_signature_v3"
+    const val SCHEMES = "agrivista_schemes_signature_v3"
+    const val UPDATES = "agrivista_updates_signature_v3"
+    const val SILENT = "agrivista_silent_v3"
 
     fun createAll(context: Context) = createAll(context, "signature")
 
     fun createAll(context: Context, sound: String = "signature") {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = ContextCompat.getSystemService(context, NotificationManager::class.java) ?: return
-        val soundUri = if (sound == "silent") null else Uri.parse("android.resource://${context.packageName}/raw/${if (sound == "soft") "market_mitra_soft" else "market_mitra_signature"}")
+        val soundUri = if (sound == "silent") null else Uri.parse("android.resource://${context.packageName}/raw/${if (sound == "soft") "agrivista_soft" else "agrivista_signature"}")
         val ids = channelsForSound(sound)
         ids.forEach { id ->
             val channel = NotificationChannel(id, channelName(context, id), NotificationManager.IMPORTANCE_DEFAULT)
@@ -62,7 +62,7 @@ object NotificationChannels {
         MARKET -> "Market updates"
         WEATHER -> "Weather alerts"
         SCHEMES -> "Government schemes"
-        UPDATES -> "Market Mitra updates"
+        UPDATES -> "AgriVista updates"
         SILENT -> "Silent notifications"
         else -> "General notifications"
     }
@@ -73,6 +73,6 @@ object NotificationChannels {
         SCHEMES -> "Verified schemes and deadline reminders"
         UPDATES -> "Account security and application announcements"
         SILENT -> "Notifications without sound"
-        else -> "Other Market Mitra notifications"
+        else -> "Other AgriVista notifications"
     }
 }

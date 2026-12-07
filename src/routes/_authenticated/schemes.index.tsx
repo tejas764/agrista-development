@@ -43,7 +43,7 @@ const categories = [
 export const Route = createFileRoute("/_authenticated/schemes/")({
   head: () =>
     buildPageHead({
-      title: "Government Agricultural Schemes | MarketMitra",
+      title: "Government Agricultural Schemes | AgriVista",
       description:
         "Explore central and state government schemes for Indian farmers, including income support, crop insurance, irrigation, and machinery subsidies.",
       path: "/schemes",

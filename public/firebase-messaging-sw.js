@@ -1,4 +1,4 @@
-// MarketMitra Firebase Cloud Messaging (FCM) & Web Push Service Worker
+// AgriVista Firebase Cloud Messaging (FCM) & Web Push Service Worker
 /* eslint-disable no-undef */
 
 self.addEventListener('install', (event) => {
@@ -27,7 +27,7 @@ self.addEventListener('push', (event) => {
   const title =
     notification.title ||
     customData.title ||
-    'MarketMitra APMC Price Alert';
+    'AgriVista APMC Price Alert';
 
   const body =
     notification.body ||
@@ -54,7 +54,7 @@ self.addEventListener('push', (event) => {
     notification.tag ||
     customData.dedupeKey ||
     customData.notification_id ||
-    'marketmitra-price-alert';
+    'agrivista-price-alert';
 
   const options = {
     body,
@@ -97,7 +97,7 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      // If a tab with MarketMitra is already open, focus it and navigate
+      // If a tab with AgriVista is already open, focus it and navigate
       for (const client of clientList) {
         if ('focus' in client) {
           if (client.url.includes(targetUrl) || client.url.includes('/markets') || client.url.includes('/dashboard')) {

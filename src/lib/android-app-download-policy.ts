@@ -1,4 +1,4 @@
-const MARKET_MITRA_ANDROID_REFERRER = "android-app://app.marketmitra.android";
+const AGRIVISTA_ANDROID_REFERRER = "android-app://app.agrivista.android";
 
 export function shouldShowAndroidAppDownload({
   isMobileViewport,
@@ -9,9 +9,9 @@ export function shouldShowAndroidAppDownload({
   hasNativeBridge: boolean;
   referrer: string;
 }) {
-  const launchedFromMarketMitraTwa =
-    referrer === MARKET_MITRA_ANDROID_REFERRER ||
-    referrer.startsWith(`${MARKET_MITRA_ANDROID_REFERRER}/`);
+  const launchedFromAgriVistaTwa =
+    referrer === AGRIVISTA_ANDROID_REFERRER ||
+    referrer.startsWith(`${AGRIVISTA_ANDROID_REFERRER}/`);
 
-  return isMobileViewport && !hasNativeBridge && !launchedFromMarketMitraTwa;
+  return isMobileViewport && !hasNativeBridge && !launchedFromAgriVistaTwa;
 }

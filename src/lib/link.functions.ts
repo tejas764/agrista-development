@@ -272,15 +272,15 @@ export const getLinkOverview = createServerFn({ method: "GET" })
     ]);
 
     if (profileRes.error) {
-      throw new Error(`Could not load your Mitra Link profile: ${profileRes.error.message}`);
+      throw new Error(`Could not load your AgriVista Link profile: ${profileRes.error.message}`);
     }
 
     if (requestsRes.error) {
-      throw new Error(`Could not load your Mitra Link requests: ${requestsRes.error.message}`);
+      throw new Error(`Could not load your AgriVista Link requests: ${requestsRes.error.message}`);
     }
 
     if (listingsRes.error) {
-      throw new Error(`Could not load your Mitra Link listings: ${listingsRes.error.message}`);
+      throw new Error(`Could not load your AgriVista Link listings: ${listingsRes.error.message}`);
     }
 
     if (discoverListingsRes.error) {
@@ -288,11 +288,11 @@ export const getLinkOverview = createServerFn({ method: "GET" })
     }
 
     if (matchesRes.error) {
-      throw new Error(`Could not load your Mitra Link matches: ${matchesRes.error.message}`);
+      throw new Error(`Could not load your AgriVista Link matches: ${matchesRes.error.message}`);
     }
 
     if (clustersRes.error) {
-      throw new Error(`Could not load Mitra Link opportunities: ${clustersRes.error.message}`);
+      throw new Error(`Could not load AgriVista Link opportunities: ${clustersRes.error.message}`);
     }
 
     const listings = (listingsRes.data ?? []) as unknown as LinkListing[];
@@ -404,7 +404,7 @@ export const createLinkRequest = createServerFn({
       )
     ) {
       throw new Error(
-        "Mitra Link cannot coordinate chemicals, fuel or medicines.",
+        "AgriVista Link cannot coordinate chemicals, fuel or medicines.",
       );
     }
 
@@ -444,7 +444,7 @@ export const createLinkListing = createServerFn({
       )
     ) {
       throw new Error(
-        "Mitra Link cannot coordinate chemicals, fuel or medicines.",
+        "AgriVista Link cannot coordinate chemicals, fuel or medicines.",
       );
     }
 
@@ -518,7 +518,7 @@ export const updateLinkListing = createServerFn({
       )
     ) {
       throw new Error(
-        "Mitra Link cannot coordinate chemicals, fuel or medicines.",
+        "AgriVista Link cannot coordinate chemicals, fuel or medicines.",
       );
     }
 
@@ -554,7 +554,7 @@ export const updateLinkListing = createServerFn({
       userId
     ) {
       throw new Error(
-        "You can only edit your own Mitra Link listings.",
+        "You can only edit your own AgriVista Link listings.",
       );
     }
 
@@ -818,7 +818,7 @@ export const extendLinkListing = createServerFn({
   });
 
 /**
- * Remove a listing from Mitra Link.
+ * Remove a listing from AgriVista Link.
  *
  * This is intentionally implemented as a soft removal instead
  * of physically deleting the row. That protects match/request

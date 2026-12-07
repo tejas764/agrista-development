@@ -6,7 +6,7 @@ import { synthesizeMitraSpeech } from "./tts.functions";
 import { detectMood, findVoice } from "./voices";
 
 export type MitraSpeechPrefs = {
-  /** Mitra voice identity saved on the farmer's profile. */
+  /** AgriVista AI voice identity saved on the farmer's profile. */
   voiceId: string;
   /** Farmer speed preference. */
   speed: number;
@@ -16,7 +16,7 @@ export type MitraSpeechPrefs = {
 };
 
 /**
- * Speaks Mitra answers with the exact voice the farmer selected, using the
+ * Speaks AgriVista AI answers with the exact voice the farmer selected, using the
  * configured speech provider. Failures surface as a message — the app never
  * pretends the chosen voice was used when it was not.
  */
@@ -75,7 +75,9 @@ export function useMitraSpeech(prefs: MitraSpeechPrefs, lang: Lang) {
       } catch (cause) {
         if (token !== requestRef.current) return;
         setSpeaking(false);
-        setError(cause instanceof Error ? cause.message : "Mitra could not speak that answer.");
+        setError(
+          cause instanceof Error ? cause.message : "AgriVista AI could not speak that answer.",
+        );
       } finally {
         if (token === requestRef.current) setLoading(false);
       }

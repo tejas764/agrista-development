@@ -407,7 +407,7 @@ export async function sendAdminFcmTestHandler(adminUserId: string) {
     return await dispatchNotification(
       {
         category: "general",
-        title: "Market Mitra Test",
+        title: "AgriVista Test",
         body: "Your Android push notifications are working!",
         url: "/notifications",
         userId: adminUserId,

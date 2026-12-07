@@ -44,12 +44,12 @@ test("hides the prompt in the installed native app regardless of viewport", () =
   );
 });
 
-test("hides the prompt when launched from the Market Mitra TWA package", () => {
+test("hides the prompt when launched from the AgriVista TWA package", () => {
   assert.equal(
     shouldShowAndroidAppDownload({
       isMobileViewport: true,
       hasNativeBridge: false,
-      referrer: "android-app://app.marketmitra.android/",
+      referrer: "android-app://app.agrivista.android/",
     }),
     false,
   );

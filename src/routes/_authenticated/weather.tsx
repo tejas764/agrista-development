@@ -54,7 +54,7 @@ import {
 export const Route = createFileRoute("/_authenticated/weather")({
   head: () =>
     buildPageHead({
-      title: "Farm Weather Forecast | MarketMitra",
+      title: "Farm Weather Forecast | AgriVista",
       description:
         "Live temperature, humidity, wind, rain probability, UV index, and a 7-day agricultural weather outlook for your farm location.",
       path: "/weather",

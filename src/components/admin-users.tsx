@@ -40,8 +40,8 @@ export function AdminUsers() {
       const value = (event as CustomEvent<string>).detail;
       if (typeof value === "string") setSearch(value);
     };
-    window.addEventListener("marketmitra-admin-user-search", handleGlobalSearch);
-    return () => window.removeEventListener("marketmitra-admin-user-search", handleGlobalSearch);
+    window.addEventListener("agrivista-admin-user-search", handleGlobalSearch);
+    return () => window.removeEventListener("agrivista-admin-user-search", handleGlobalSearch);
   }, []);
 
   const args = {
@@ -95,7 +95,7 @@ export function AdminUsers() {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-      link.download = `marketmitra-users.csv`;
+      link.download = `agrivista-users.csv`;
     link.click();
     URL.revokeObjectURL(url);
       toast.success(`${result.total.toLocaleString("en-IN")} users exported.`);
@@ -391,7 +391,7 @@ function UserDetail({ user, onClose }: { user: AdminUser; onClose: () => void })
               <DetailRow label="Language" value={detail.data.profile.language ?? "Not set"} />
             </DetailSection>
 
-            <DetailSection title={`Mitra AI · ${user.conversation_count} total conversations`}>
+            <DetailSection title={`AgriVista AI · ${user.conversation_count} total conversations`}>
               {detail.data.conversations.length ? (
                 <ul className="space-y-2 text-xs">
                   {detail.data.conversations.map((conversation) => (

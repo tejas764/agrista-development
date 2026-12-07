@@ -1,6 +1,6 @@
-# MarketMitra Android release
+# AgriVista Android release
 
-The native Android project for `app.marketmitra.android` is created and maintained with Google Bubblewrap. Keep signing credentials outside the repository.
+The native Android project for `app.agrivista.android` is created and maintained with Google Bubblewrap. Keep signing credentials outside the repository.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ The native Android project for `app.marketmitra.android` is created and maintain
 
 ## Initialize
 
-Set `marketMitraHost` to your deployment hostname in a local Gradle properties file. Use a local copy of the template with the corresponding HTTPS URLs if you regenerate the native project.
+Set `agriVistaHost` to your deployment hostname in a local Gradle properties file. Use a local copy of the template with the corresponding HTTPS URLs if you regenerate the native project.
 
 ```powershell
 npx @bubblewrap/cli init --manifest=android/twa-manifest.template.json
@@ -25,10 +25,10 @@ Generate the TWA project outside the repository first if Bubblewrap prompts for 
 Never add the keystore, passwords, or aliases to Git. Supply these values through environment variables or a protected local properties file ignored by Git:
 
 ```text
-MARKETMITRA_ANDROID_KEYSTORE=C:\secure\path\marketmitra-release.jks
-MARKETMITRA_ANDROID_KEY_ALIAS=<alias>
-MARKETMITRA_ANDROID_KEYSTORE_PASSWORD=<password>
-MARKETMITRA_ANDROID_KEY_PASSWORD=<password>
+AGRIVISTA_ANDROID_KEYSTORE=C:\secure\path\agrivista-release.jks
+AGRIVISTA_ANDROID_KEY_ALIAS=<alias>
+AGRIVISTA_ANDROID_KEYSTORE_PASSWORD=<password>
+AGRIVISTA_ANDROID_KEY_PASSWORD=<password>
 ```
 
 Before publishing a signed release, add its package ID and SHA-256 signing certificate fingerprint to `public/.well-known/assetlinks.json` with the `delegate_permission/common.handle_all_urls` relation.

@@ -1,10 +1,10 @@
 export const SITE_URL = import.meta.env["VITE_SITE_URL"]?.trim().replace(/\/+$/, "") ?? "";
-export const SITE_NAME = "MarketMitra";
+export const SITE_NAME = "AgriVista";
 export const SITE_LOGO_URL = `${SITE_URL}/icon-512.png`;
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/icon-512.png`;
-export const DEFAULT_TITLE = "MarketMitra | Agriculture Intelligence Platform";
+export const DEFAULT_TITLE = "AgriVista | Mandi Prices, Farm Weather & Schemes";
 export const DEFAULT_DESCRIPTION =
-  "MarketMitra brings agricultural information, mandi prices, weather updates, and useful tools together to help farmers make informed decisions.";
+  "Compare reported mandi prices, estimate transport costs and check local farm weather with AgriVista in English, Marathi and Hindi.";
 
 export function canonicalUrl(path: string): string {
   if (!path || path === "/") {

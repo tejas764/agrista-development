@@ -1,3 +1,5 @@
+import { LocationCard } from "@/components/location-card";
+import { CropPhoto } from "@/components/crop-photo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -54,7 +56,7 @@ export const Route = createFileRoute("/_authenticated/markets")({
   validateSearch: searchSchema,
   head: () =>
     buildPageHead({
-      title: "Mandi Prices & Market Comparison | MarketMitra",
+      title: "Mandi Prices & Market Comparison | AgriVista",
       description:
         "Compare official AGMARKNET mandi prices, transport costs, and estimated net returns across nearby APMC markets.",
       path: "/markets",
@@ -70,8 +72,8 @@ function MarketsPage() {
   const { crop: cropId, qty, district: searchDistrict, state: searchState } = Route.useSearch();
   const { location } = useLocationContext();
 
-  const currentDistrict = searchDistrict || location?.district || "Nashik";
-  const currentState = searchState || location?.state || "Maharashtra";
+  const currentDistrict = searchDistrict || location?.district || "";
+  const currentState = searchState || location?.state || "";
 
   const crop = findCrop(cropId) ?? crops[0]!;
 
@@ -273,6 +275,15 @@ function MarketsPage() {
       ? [...withTransport].sort((a, b) => b.net - a.net)[0]
       : undefined;
 
+  if (!currentDistrict || !currentState) {
+    return (
+      <Screen>
+        <TopBar title={t("compareMarkets")} back="/crops" />
+        <LocationCard className="mx-auto mt-5 max-w-xl" />
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
       <div className="mm-market-page relative isolate min-h-full">
@@ -323,17 +334,14 @@ function MarketsPage() {
               {/* Left Column: Crop identity & District Info */}
               <div className="flex items-start gap-3 sm:gap-4 min-w-0">
                 <div className="relative grid size-12 sm:size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 via-primary/8 to-transparent border border-primary/25 shadow-inner">
-                  <span className="text-2xl sm:text-3xl leading-none select-none">{crop.emoji || "🌾"}</span>
-                  <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-white dark:ring-card">
-                    <span className="size-1.5 animate-ping rounded-full bg-white" />
-                  </span>
+                  <CropPhoto crop={crop} className="size-full rounded-2xl" />
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-primary border border-primary/20">
                       <TrendingUp className="size-3" />
-                      Live Mandi Intelligence
+                      {t("compareMandi")}
                     </span>
                     <span className="text-xs font-semibold text-muted-foreground truncate">
                       {crop.commodity} · APMC Network

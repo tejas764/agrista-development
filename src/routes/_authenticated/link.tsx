@@ -61,9 +61,9 @@ import {
 export const Route = createFileRoute("/_authenticated/link")({
   head: () =>
     buildPageHead({
-      title: "Mitra Link — Local Farm Resource Network | MarketMitra",
+      title: "AgriVista Link — Local Farm Resource Network | AgriVista",
       description:
-        "Coordinate tractors, harvesters, crates, and farm equipment with nearby farmers on Mitra Link.",
+        "Coordinate tractors, harvesters, crates, and farm equipment with nearby farmers on AgriVista Link.",
       path: "/link",
     }),
   component: LinkPage,
@@ -218,7 +218,7 @@ function LinkPage() {
   return (
     <Screen>
       <TopBar
-        title="Mitra Link"
+        title="AgriVista Link"
         subtitle="Your local farm resource network"
         back="/home"
       />
@@ -233,7 +233,7 @@ function LinkPage() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-widest text-primary">
-                    Mitra Link
+                    AgriVista Link
                   </p>
 
                   <h2 className="mt-1 font-display text-xl font-extrabold leading-tight lg:text-2xl">
@@ -363,7 +363,7 @@ function LinkPage() {
             className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4"
           >
             <p className="text-sm font-bold text-destructive">
-              Mitra Link could not load right now.
+              AgriVista Link could not load right now.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {overview.error instanceof Error
@@ -517,7 +517,7 @@ function LiveNetwork({
             </p>
 
             <h3 className="mt-1 text-sm font-extrabold">
-              Your Mitra Link activity
+              Your AgriVista Link activity
             </h3>
           </div>
 
@@ -929,7 +929,7 @@ function ListingManager({
         },
       }),
     onSuccess: () => {
-      toast.success("Resource removed from Mitra Link.");
+      toast.success("Resource removed from AgriVista Link.");
       onChanged();
       onClose();
     },
@@ -1156,7 +1156,7 @@ function ListingManager({
               </span>
 
               <span className="block text-[10px] text-muted-foreground">
-                Hide this resource from Mitra Link permanently
+                Hide this resource from AgriVista Link permanently
               </span>
             </span>
           </button>
@@ -1302,7 +1302,7 @@ function ClusterCard({
 
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
           If a provider states a price, the cost can be split equally between
-          the farmers who confirm. MarketMitra does not promise a discount.
+          the farmers who confirm. AgriVista does not promise a discount.
         </p>
       </div>
     </div>
@@ -1376,7 +1376,7 @@ function NeedForm({
 
     onSuccess: (result) => {
       toast.success(
-        "Request created — MarketMitra is looking for compatible matches.",
+        "Request created — AgriVista is looking for compatible matches.",
       );
 
       onDone(result.id);
@@ -2255,7 +2255,7 @@ function MatchPanel({
                   className="rounded-xl border border-border bg-muted/20 p-4"
                 >
                   <p className="text-[11px] font-bold uppercase tracking-widest text-primary">
-                    Mitra match found
+                  AgriVista match found
                   </p>
 
                   <div className="mt-3 flex gap-3">

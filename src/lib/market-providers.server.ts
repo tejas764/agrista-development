@@ -6,7 +6,7 @@
 
  * Every provider returns the SAME normalized record shape, so the frontend and
 
- * Mitra AI never care which source answered. Providers are tried in priority
+ * AgriVista AI never care which source answered. Providers are tried in priority
 
  * order; each attempt is logged for admin diagnostics. Nothing here ever
 
@@ -902,16 +902,16 @@ const agmarknetDaily: Provider = {
 
 /**
 
- * LAST RESORT — officially reported records MarketMitra already stored. Flagged
+ * LAST RESORT — officially reported records AgriVista already stored. Flagged
 
  * as an archive so the UI always labels it "last available data", never today's.
 
  */
 
 const storedArchive: Provider = {
-  id: "marketmitra_archive",
+  id: "agrivista_archive",
 
-  name: "MarketMitra archive of official AGMARKNET records",
+  name: "AgriVista archive of official AGMARKNET records",
 
   priority: 9,
 

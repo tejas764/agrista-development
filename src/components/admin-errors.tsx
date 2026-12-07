@@ -62,7 +62,7 @@ export function AdminErrors() {
           onChange={(value) => setService(value as Service)}
           options={[
             ["all", "All services"],
-            ["mitra_ai", "Mitra AI"],
+            ["mitra_ai", "AgriVista AI"],
             ["diagnosis", "Diagnosis"],
             ["market_data", "Market data"],
             ["weather", "Weather"],

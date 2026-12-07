@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MITRA_VOICES, MOOD_SETTINGS, type VoiceMood } from "./voices";
+import { AGRIVISTA_VOICES, MOOD_SETTINGS, type VoiceMood } from "./voices";
 
 const schema = z.object({
   text: z.string().trim().min(1).max(1200),
-  /** Mitra voice identity chosen in Settings. */
+  /** AgriVista AI voice identity chosen in Settings. */
   voiceId: z.string().trim().min(1),
   mood: z
     .enum(["friendly", "informative", "concerned", "reassuring", "happy"])
@@ -23,7 +23,7 @@ const LANG_CODE: Record<string, string> = { en: "en", hi: "hi", mr: "hi" };
 export type MitraSpeech = { audio: string; mime: string; voiceId: string };
 
 /**
- * Speaks a Mitra answer with the farmer's chosen voice through the configured
+ * Speaks a AgriVista AI answer with the farmer's chosen voice through the configured
  * speech provider. Never silently substitutes another voice: if the selected
  * voice cannot be used, the caller gets an error and can say so honestly.
  */
@@ -31,7 +31,7 @@ export const synthesizeMitraSpeech = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => schema.parse(data))
   .handler(async ({ data }): Promise<MitraSpeech> => {
-    const voice = MITRA_VOICES.find((v) => v.id === data.voiceId);
+    const voice = AGRIVISTA_VOICES.find((v) => v.id === data.voiceId);
     if (!voice) throw new Error("That voice is not available. Please pick another voice.");
 
     const key = process.env["ELEVENLABS_API_KEY"];
@@ -60,14 +60,14 @@ export const synthesizeMitraSpeech = createServerFn({ method: "POST" })
 
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
-      console.error("Mitra speech provider failed", response.status, detail.slice(0, 300));
+      console.error("AgriVista AI speech provider failed", response.status, detail.slice(0, 300));
       if (response.status === 401 || response.status === 403) {
         throw new Error("Spoken answers are not available right now.");
       }
       if (response.status === 429) {
         throw new Error("Too many voice requests just now. Please try again in a moment.");
       }
-      throw new Error("Mitra could not speak that answer. Please try again.");
+      throw new Error("AgriVista AI could not speak that answer. Please try again.");
     }
 
     const buffer = await response.arrayBuffer();

@@ -235,27 +235,24 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       });
       if (!hit) {
         setError(
-          "Saved, but we could not pinpoint that exact place for weather coordinates. District-level weather will be used.",
+          "Your district is saved for mandi prices. Use GPS to add coordinates for the weather forecast.",
         );
       }
     },
     [persist],
   );
 
-  // First load: ask the device only when nothing is saved and permission is not blocked.
+  // Restore an already permitted GPS fix. A first-time request comes from the GPS button.
   const autoTried = useRef(false);
   useEffect(() => {
     if (autoTried.current || location || status !== "idle") return;
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) return;
     autoTried.current = true;
-    if (!("permissions" in navigator)) {
-      void detect();
-      return;
-    }
+    if (!("permissions" in navigator)) return;
     void navigator.permissions
       .query({ name: "geolocation" as PermissionName })
       .then((result) => {
-        if (result.state !== "denied") void detect();
+        if (result.state === "granted") void detect();
       })
       .catch(() => {});
   }, [location, status, detect]);

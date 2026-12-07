@@ -13,7 +13,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/appName"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MarketMitra">
+        android:theme="@style/Theme.AgriVista">
         <activity
             android:name=".LauncherActivity"
             android:alwaysRetainTaskState="true"
@@ -21,7 +21,7 @@
             android:exported="true"
             android:label="@string/appName"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.MarketMitra.Splash">
+            android:theme="@style/Theme.AgriVista.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -35,7 +35,7 @@
         </activity>
 
         <service
-            android:name=".MarketMitraMessagingService"
+            android:name=".AgriVistaMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT"/>

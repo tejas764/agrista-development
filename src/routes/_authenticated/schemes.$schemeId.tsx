@@ -26,7 +26,9 @@ import {
 export const Route = createFileRoute("/_authenticated/schemes/$schemeId")({
   head: ({ params }) => {
     const scheme = schemes.find((item) => item.id === params.schemeId);
-    const schemeTitle = scheme ? `${scheme.name} | MarketMitra` : "Government Scheme Details | MarketMitra";
+    const schemeTitle = scheme
+      ? `${scheme.name} | AgriVista`
+      : "Government Scheme Details | AgriVista";
     const schemeDescription =
       scheme?.benefit ??
       "Eligibility, benefits, required documents, and application details for this agricultural government scheme.";

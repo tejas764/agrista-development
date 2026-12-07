@@ -1,4 +1,4 @@
-package app.marketmitra.android
+package app.agrivista.android
 
 import android.Manifest
 import android.app.Activity
@@ -29,6 +29,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.app.NotificationManagerCompat
+import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 import java.io.File
 import java.text.SimpleDateFormat
@@ -54,26 +55,20 @@ class LauncherActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_launcher)
 
-        window.statusBarColor = ContextCompat.getColor(this, R.color.market_mitra_status)
-        window.navigationBarColor = ContextCompat.getColor(this, R.color.market_mitra_navigation)
+        window.statusBarColor = ContextCompat.getColor(this, R.color.agrivista_status)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.agrivista_navigation)
 
         webView = findViewById(R.id.webview)
         configureWebView()
 
         val launchedUrl = intent?.data?.toString()
-        val initialUrl = if (isMarketMitraUrl(launchedUrl)) launchedUrl!! else getString(R.string.launchUrl)
-        webView.addJavascriptInterface(NativeNotificationBridge(), "MarketMitraAndroidNotifications")
+        val initialUrl = if (isAgriVistaUrl(launchedUrl)) launchedUrl!! else getString(R.string.launchUrl)
+        webView.addJavascriptInterface(NativeNotificationBridge(), "AgriVistaAndroidNotifications")
         webView.loadUrl(initialUrl)
-        FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+        refreshFcmToken(retry = true)
+        AgriVistaMessagingService.tokenListener = { token ->
             publishFcmToken(token)
-            getSharedPreferences("market_mitra_native", Context.MODE_PRIVATE).edit().putString("fcm_token", token).apply()
-        }
-            .addOnFailureListener {
-                webView.postDelayed({ refreshFcmToken() }, 3000)
-            }
-        MarketMitraMessagingService.tokenListener = { token ->
-            publishFcmToken(token)
-            getSharedPreferences("market_mitra_native", Context.MODE_PRIVATE).edit().putString("fcm_token", token).apply()
+            getSharedPreferences("agrivista_native", Context.MODE_PRIVATE).edit().putString("fcm_token", token).apply()
         }
     }
 
@@ -113,7 +108,7 @@ class LauncherActivity : Activity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
-                getSharedPreferences("market_mitra_native", Context.MODE_PRIVATE).getString("fcm_token", "")?.let { token ->
+                getSharedPreferences("agrivista_native", Context.MODE_PRIVATE).getString("fcm_token", "")?.let { token ->
                     if (token.isNotBlank()) publishFcmToken(token)
                 }
                 refreshFcmToken()
@@ -206,7 +201,7 @@ class LauncherActivity : Activity() {
 
     private fun handleUrl(url: String): Boolean {
         val uri = Uri.parse(url)
-        if (isMarketMitraUrl(url)) return false
+        if (isAgriVistaUrl(url)) return false
         if (uri.scheme == "mailto" || uri.scheme == "tel") {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
             return true
@@ -219,7 +214,7 @@ class LauncherActivity : Activity() {
         }
     }
 
-    private fun isMarketMitraUrl(url: String?): Boolean {
+    private fun isAgriVistaUrl(url: String?): Boolean {
         if (url.isNullOrBlank()) return false
         val uri = Uri.parse(url)
         return uri.scheme == "https" && getString(R.string.hostName).equals(uri.host, ignoreCase = true)
@@ -229,7 +224,7 @@ class LauncherActivity : Activity() {
         val directory = File(cacheDir, "camera")
         if (!directory.exists()) directory.mkdirs()
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val file = File(directory, "MarketMitra_${timestamp}.jpg")
+        val file = File(directory, "AgriVista_${timestamp}.jpg")
         return FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
     }
 
@@ -277,11 +272,11 @@ class LauncherActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun getFcmToken(): String = getSharedPreferences("market_mitra_native", Context.MODE_PRIVATE).getString("fcm_token", "") ?: ""
+        fun getFcmToken(): String = getSharedPreferences("agrivista_native", Context.MODE_PRIVATE).getString("fcm_token", "") ?: ""
 
         @JavascriptInterface
         fun setSoundPreference(sound: String) {
-            getSharedPreferences("market_mitra_native", Context.MODE_PRIVATE).edit().putString("sound", sound).apply()
+            getSharedPreferences("agrivista_native", Context.MODE_PRIVATE).edit().putString("sound", sound).apply()
             NotificationChannels.createAll(this@LauncherActivity, sound)
         }
 
@@ -289,22 +284,32 @@ class LauncherActivity : Activity() {
         fun previewSound(sound: String) {
             val safeSound = if (sound == "soft") "soft" else "signature"
             NotificationChannels.createAll(this@LauncherActivity, safeSound)
-            val resourceId = if (safeSound == "soft") R.raw.market_mitra_soft else R.raw.market_mitra_signature
+            val resourceId = if (safeSound == "soft") R.raw.agrivista_soft else R.raw.agrivista_signature
             val player = MediaPlayer.create(this@LauncherActivity, resourceId)
             player?.setOnCompletionListener { it.release() }
             player?.start()
         }
     }
 
-    private fun refreshFcmToken() {
-        FirebaseMessaging.getInstance().token.addOnSuccessListener { publishFcmToken(it) }
+    private fun refreshFcmToken(retry: Boolean = false) {
+        // Guest development builds can run before Firebase is configured for this package.
+        if (FirebaseApp.getApps(this).isEmpty()) return
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token ->
+                getSharedPreferences("agrivista_native", Context.MODE_PRIVATE)
+                    .edit().putString("fcm_token", token).apply()
+                publishFcmToken(token)
+            }
+            .addOnFailureListener {
+                if (retry) webView.postDelayed({ refreshFcmToken() }, 3000)
+            }
     }
 
     private fun publishFcmToken(token: String) {
         val escaped = token.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "")
         runOnUiThread {
             webView.evaluateJavascript(
-                "window.dispatchEvent(new CustomEvent('marketmitra:fcm-token',{detail:{token:\"$escaped\"}}));",
+                "window.dispatchEvent(new CustomEvent('agrivista:fcm-token',{detail:{token:\"$escaped\"}}));",
                 null
             )
         }
@@ -313,7 +318,7 @@ class LauncherActivity : Activity() {
     private fun publishPermissionState() {
         val state = getNativePermissionStatus()
         runOnUiThread {
-            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('marketmitra:notification-permission',{detail:{state:\"$state\"}}));", null)
+            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('agrivista:notification-permission',{detail:{state:\"$state\"}}));", null)
         }
     }
 
@@ -337,7 +342,7 @@ class LauncherActivity : Activity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        intent?.data?.toString()?.takeIf { isMarketMitraUrl(it) }?.let {
+        intent?.data?.toString()?.takeIf { isAgriVistaUrl(it) }?.let {
             webView.loadUrl(it)
         }
     }
@@ -379,7 +384,7 @@ class LauncherActivity : Activity() {
     }
 
     override fun onDestroy() {
-        MarketMitraMessagingService.tokenListener = null
+        AgriVistaMessagingService.tokenListener = null
         webView.stopLoading()
         webView.destroy()
         super.onDestroy()

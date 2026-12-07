@@ -1,5 +1,5 @@
 /**
- * Mitra Link — server-only helpers. No fabricated data: every field here is
+ * AgriVista Link — server-only helpers. No fabricated data: every field here is
  * either read from the database or computed from real values.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -72,7 +72,8 @@ export async function buildMatches(
     .select("*")
     .eq("id", requestId)
     .maybeSingle();
-  if (requestError) throw new Error(`Could not load this Mitra Link request: ${requestError.message}`);
+  if (requestError)
+    throw new Error(`Could not load this AgriVista Link request: ${requestError.message}`);
   if (!requestRow) return null;
   const request = requestRow as unknown as LinkRequest;
 

@@ -19,8 +19,8 @@ type NotificationItem = {
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () =>
     buildPageHead({
-      title: "Notifications | MarketMitra",
-      description: "View your MarketMitra price, weather, and scheme alerts.",
+      title: "Notifications | AgriVista",
+      description: "View your AgriVista price, weather, and scheme alerts.",
       path: "/notifications",
       robots: "noindex, nofollow",
     }),

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Transition, Variants } from "motion/react";
 
 /**
- * Market Mitra Motion System
+ * AgriVista Motion System
  *
  * Motion should feel:
  * - fluid, not bouncy
@@ -64,7 +64,7 @@ export const SPRINGS = {
 
 /**
  * Detect system-level reduced motion and
- * Market Mitra's own motion preference.
+ * AgriVista's own motion preference.
  */
 export function useReducedMotion(): boolean {
   const [prefersReduced, setPrefersReduced] = useState(false);

@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 declare global {
   interface Window {
-    MarketMitraAndroidNotifications?: {
+    AgriVistaAndroidNotifications?: {
       requestPermission(): void;
       getPermissionStatus(): string;
       getFcmToken(): string;
@@ -14,11 +14,11 @@ declare global {
 }
 
 export function isNativeAndroidApp() {
-  return typeof window !== "undefined" && Boolean(window.MarketMitraAndroidNotifications);
+  return typeof window !== "undefined" && Boolean(window.AgriVistaAndroidNotifications);
 }
 
 export function getNativeNotificationPermissionStatus() {
-  const status = window.MarketMitraAndroidNotifications?.getPermissionStatus();
+  const status = window.AgriVistaAndroidNotifications?.getPermissionStatus();
   if (status === "granted" || status === "denied" || status === "global-disabled") return status;
   return "denied";
 }
@@ -30,7 +30,7 @@ export function refreshNativeNotificationPermission() {
 
 export function openNativeNotificationSettings() {
   if (!isNativeAndroidApp()) return false;
-  window.MarketMitraAndroidNotifications?.openNotificationSettings();
+  window.AgriVistaAndroidNotifications?.openNotificationSettings();
   return true;
 }
 
@@ -56,17 +56,17 @@ export async function registerNativeFcmToken(token: string) {
 
 export async function syncNativeFcmToken() {
   if (!isNativeAndroidApp()) return false;
-  let token = window.MarketMitraAndroidNotifications?.getFcmToken();
+  let token = window.AgriVistaAndroidNotifications?.getFcmToken();
   if (!token) {
     await new Promise((resolve) => window.setTimeout(resolve, 750));
-    token = window.MarketMitraAndroidNotifications?.getFcmToken();
+    token = window.AgriVistaAndroidNotifications?.getFcmToken();
   }
   return token ? (await registerNativeFcmToken(token)).status === "success" : false;
 }
 
 export function requestNativeNotificationPermission() {
   if (!isNativeAndroidApp()) return false;
-  window.MarketMitraAndroidNotifications?.requestPermission();
+  window.AgriVistaAndroidNotifications?.requestPermission();
   return true;
 }
 
@@ -95,7 +95,7 @@ export async function syncNotificationPreference(
 
 export async function deactivateNativeFcmDevice() {
   if (!isNativeAndroidApp()) return false;
-  const token = window.MarketMitraAndroidNotifications?.getFcmToken();
+  const token = window.AgriVistaAndroidNotifications?.getFcmToken();
   if (!token) return true;
   const { error } = await supabase
     .from("notification_devices")

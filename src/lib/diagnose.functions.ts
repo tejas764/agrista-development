@@ -88,7 +88,7 @@ function toSavedResult(row: DiagnosisRow): DiagnosisResult & { savedId: string }
 
 /**
  * Analyses the photo AND keeps a private record of usable results so the farmer
- * (and Mitra AI, on request) can look back at earlier checks.
+ * (and AgriVista AI, on request) can look back at earlier checks.
  */
 export const diagnoseCropImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -330,7 +330,7 @@ export type DiagnosisContext = {
 
 /**
  * Compact context only — one recent crop check, never the whole history, so
- * Mitra AI can follow up on a diagnosis without being flooded with data.
+ * AgriVista AI can follow up on a diagnosis without being flooded with data.
  */
 export const latestDiagnosisContext = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

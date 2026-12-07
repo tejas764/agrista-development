@@ -10,9 +10,9 @@ export const Route = createFileRoute("/reset-password")({
   ssr: false,
   head: () =>
     buildPageHead({
-      title: "Set a new password | MarketMitra",
+      title: "Set a new password | AgriVista",
       description:
-        "Choose a new password for your MarketMitra account.",
+        "Choose a new password for your AgriVista account.",
       path: "/reset-password",
       robots: "noindex, nofollow",
     }),

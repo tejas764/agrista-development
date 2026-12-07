@@ -12,7 +12,7 @@ interface AnimatedNumberProps {
 }
 
 /**
- * Market Mitra animated numeric display.
+ * AgriVista animated numeric display.
  *
  * - Animates once when entering the viewport
  * - Smoothly transitions when live data changes

@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { CropPhoto } from "@/components/crop-photo";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -73,7 +74,7 @@ import {
 } from "@/lib/admin.functions";
 import { getProviderDiagnostics } from "@/lib/market-prices.functions";
 import type { ProviderDiagnostic } from "@/lib/market-types";
-import { crops, type Crop } from "@/lib/crops";
+import { crops, searchCrops } from "@/lib/crops";
 
 /** Professional, farmer-readable maintenance reasons. */
 const MAINTENANCE_REASONS = [
@@ -85,11 +86,11 @@ const MAINTENANCE_REASONS = [
 
 const ADMIN_SECTION_LABELS: Record<string, string> = {
   "admin-overview": "Overview & Cockpit",
-  "admin-crops-grid": "Crop Prices & Mandis",
-  "admin-mitra-ai": "Mitra AI Telemetry",
+  "admin-crops-grid": "Crop catalogue",
+  "admin-mitra-ai": "AgriVista AI Telemetry",
   "admin-users": "Users & Farmers",
   "admin-diagnose": "Crop Diagnostics",
-  "admin-mitra-link": "Mitra Link Network",
+  "admin-mitra-link": "AgriVista Link Network",
   "admin-market-data": "Market Data Feeds",
   "admin-weather": "Weather Health",
   "admin-schemes": "Government Schemes",
@@ -107,19 +108,19 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Control Center — MarketMitra" },
+      { title: "Control Center — AgriVista" },
       {
         name: "description",
-        content: "Private MarketMitra operations console.",
+        content: "Private AgriVista operations console.",
       },
       { name: "robots", content: "noindex, nofollow" },
       {
         property: "og:title",
-        content: "Control Center — MarketMitra",
+        content: "Control Center — AgriVista",
       },
       {
         property: "og:description",
-        content: "Private MarketMitra operations console.",
+        content: "Private AgriVista operations console.",
       },
     ],
   }),
@@ -265,7 +266,7 @@ function AdminLogin() {
 
           <div>
             <p className="font-display text-base font-extrabold text-white">
-              Market<span className="text-emerald-400">Mitra</span>
+              Agri<span className="text-emerald-400">Vista</span>
             </p>
 
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400/80">
@@ -297,7 +298,7 @@ function AdminLogin() {
               value={emailValue}
               onChange={(e) => setEmailValue(e.target.value)}
               className="mt-1.5 h-12 w-full rounded-2xl border border-white/[0.09] bg-white/[0.04] px-4 text-sm text-white outline-none placeholder:text-white/30 transition-colors focus:border-emerald-400/60 focus:bg-white/[0.06]"
-              placeholder="operator@marketmitra.internal"
+              placeholder="operator@agrivista.internal"
             />
           </div>
 
@@ -393,17 +394,17 @@ function AdminConsole({ email }: { email: string }) {
 
   // Center-Left Crop Prices Data Grid State
   const [cropSearch, setCropSearch] = useState("");
-  const [cropSortOrder, setCropSortOrder] = useState<"name" | "price-desc" | "price-asc">("name");
+  const [cropSortOrder, setCropSortOrder] = useState("asc");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("marketmitra-admin-sidebar-collapsed");
+    const saved = window.localStorage.getItem("agrivista-admin-sidebar-collapsed");
     if (saved === "true") setSidebarCollapsed(true);
   }, []);
 
   const toggleSidebar = () => {
     setSidebarCollapsed((value) => {
       const next = !value;
-      window.localStorage.setItem("marketmitra-admin-sidebar-collapsed", String(next));
+      window.localStorage.setItem("agrivista-admin-sidebar-collapsed", String(next));
       return next;
     });
   };
@@ -411,7 +412,7 @@ function AdminConsole({ email }: { email: string }) {
   const submitGlobalSearch = (value: string) => {
     setGlobalSearch(value);
     if (!value.trim()) return;
-    window.dispatchEvent(new CustomEvent("marketmitra-admin-user-search", { detail: value }));
+    window.dispatchEvent(new CustomEvent("agrivista-admin-user-search", { detail: value }));
     document.querySelector("#admin-users")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -507,7 +508,7 @@ function AdminConsole({ email }: { email: string }) {
   });
 
   useEffect(() => {
-    document.title = `${ADMIN_SECTION_LABELS[activeSection] ?? "Control Center"} — MarketMitra`;
+    document.title = `${ADMIN_SECTION_LABELS[activeSection] ?? "Control Center"} — AgriVista`;
   }, [activeSection]);
 
   useEffect(() => {
@@ -578,31 +579,18 @@ function AdminConsole({ email }: { email: string }) {
   const operatorName = "OmR";
 
   const allHealthy = health.data?.services?.every((s) => s.ok) ?? false;
-  const activeMandisCount = health.data?.marketData?.records ?? 148290;
+  const reportedCount = health.data?.marketData?.records;
 
   // Filtered & sorted crops for Center-Left data grid
-  const filteredCrops = useMemo(() => {
-    let result = [...crops];
-    if (cropSearch.trim()) {
-      const q = cropSearch.toLowerCase().trim();
-      result = result.filter(
-        (c) =>
-          c.commodity.toLowerCase().includes(q) ||
-          c.name.en.toLowerCase().includes(q) ||
-          c.name.mr.toLowerCase().includes(q) ||
-          c.name.hi.toLowerCase().includes(q) ||
-          (c.commodityAliases && c.commodityAliases.some((a) => a.toLowerCase().includes(q))),
-      );
-    }
-    if (cropSortOrder === "price-desc") {
-      result.sort((a, b) => b.defaultPrice.modalPrice - a.defaultPrice.modalPrice);
-    } else if (cropSortOrder === "price-asc") {
-      result.sort((a, b) => a.defaultPrice.modalPrice - b.defaultPrice.modalPrice);
-    } else {
-      result.sort((a, b) => a.name.en.localeCompare(b.name.en));
-    }
-    return result;
-  }, [cropSearch, cropSortOrder]);
+  const filteredCrops = useMemo(
+    () =>
+      searchCrops(cropSearch).sort((a, b) =>
+        cropSortOrder === "desc"
+          ? b.name.en.localeCompare(a.name.en)
+          : a.name.en.localeCompare(b.name.en),
+      ),
+    [cropSearch, cropSortOrder],
+  );
 
   // System Triggers (Action Dock)
   const handleForceSync = async () => {
@@ -642,10 +630,6 @@ function AdminConsole({ email }: { email: string }) {
       "Name (Marathi)",
       "Name (Hindi)",
       "Unit",
-      "Min Price (INR)",
-      "Modal Price (INR)",
-      "Max Price (INR)",
-      "Feed Status",
     ];
     const rows = crops.map((c) => [
       c.commodity,
@@ -653,10 +637,6 @@ function AdminConsole({ email }: { email: string }) {
       c.name.mr,
       c.name.hi,
       c.unit,
-      c.defaultPrice.minPrice,
-      c.defaultPrice.modalPrice,
-      c.defaultPrice.maxPrice,
-      "Active AGMARKNET Live/Benchmark",
     ]);
     const csv = [header, ...rows]
       .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
@@ -665,10 +645,10 @@ function AdminConsole({ email }: { email: string }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `marketmitra-crop-prices-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `agrivista-crop-catalogue-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
-    toast.success("Crop pricing directory exported successfully as CSV.");
+    toast.success("Crop catalogue exported as CSV.");
   };
 
   return (
@@ -701,7 +681,7 @@ function AdminConsole({ email }: { email: string }) {
           {(!sidebarCollapsed || mobileSidebar) && (
             <div className="min-w-0">
               <p className="font-display text-sm font-extrabold tracking-tight text-white">
-                Market<span className="text-emerald-400">Mitra</span>
+                Agri<span className="text-emerald-400">Vista</span>
               </p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -728,8 +708,8 @@ function AdminConsole({ email }: { email: string }) {
               "Modular Cockpit",
               [
                 "Summary & Cockpit|admin-overview",
-                "Crop Prices Grid|admin-crops-grid",
-                "Mitra AI Telemetry|admin-mitra-ai",
+                "Crop catalogue|admin-crops-grid",
+                "AgriVista AI Telemetry|admin-mitra-ai",
                 "Farmer Feedback|admin-feedback",
                 "Live Activity Feed|admin-recent-activity",
               ],
@@ -739,7 +719,7 @@ function AdminConsole({ email }: { email: string }) {
               [
                 "Users & Accounts|admin-users",
                 "Crop Diagnostics|admin-diagnose",
-                "Mitra Link Network|admin-mitra-link",
+                "AgriVista Link Network|admin-mitra-link",
                 "Government Schemes|admin-schemes",
               ],
             ],
@@ -967,7 +947,7 @@ function AdminConsole({ email }: { email: string }) {
                       {allHealthy ? "All Systems Operational" : "Monitored Active"}
                     </span>
                     <span className="text-xs font-medium text-white/40">
-                      MarketMitra Core Intelligence
+                      AgriVista Core Intelligence
                     </span>
                   </div>
 
@@ -978,7 +958,8 @@ function AdminConsole({ email }: { email: string }) {
                     </span>
                   </h2>
                   <p className="mt-1.5 text-xs md:text-sm text-white/60 leading-relaxed">
-                    Command console for agricultural commodity prices, active APMC mandis, and Mitra AI advisory.
+                    Command console for agricultural commodity prices, active APMC mandis, and
+                    AgriVista AI advisory.
                   </p>
                 </div>
 
@@ -1003,7 +984,7 @@ function AdminConsole({ email }: { email: string }) {
                       </span>
                     </div>
                     <p className="mt-1 text-[10px] text-white/45 truncate">
-                      100% Guaranteed Pricing
+                      Listed in the crop catalogue
                     </p>
                   </div>
 
@@ -1011,7 +992,7 @@ function AdminConsole({ email }: { email: string }) {
                   <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-b from-white/[0.05] to-white/[0.02] p-4.5 backdrop-blur-2xl transition-all duration-300 hover:bg-white/[0.06] hover:border-cyan-500/30 hover:-translate-y-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.3)] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-white/50 whitespace-nowrap">
-                        Active Mandis & Feeds
+                        Reported market records
                       </span>
                       <span className="grid size-7 place-items-center rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.2)]">
                         <Database className="size-3.5" />
@@ -1019,14 +1000,14 @@ function AdminConsole({ email }: { email: string }) {
                     </div>
                     <div className="mt-3 flex items-baseline gap-2">
                       <p className="font-display text-2xl font-black text-white">
-                        {activeMandisCount.toLocaleString("en-IN")}
+                        {reportedCount?.toLocaleString("en-IN") ?? "—"}
                       </p>
                       <span className="text-[10px] font-bold text-cyan-400 whitespace-nowrap">
                         Records
                       </span>
                     </div>
                     <p className="mt-1 text-[10px] text-white/45 truncate">
-                      AGMARKNET Live API Stream
+                      Latest provider check
                     </p>
                   </div>
 
@@ -1075,10 +1056,10 @@ function AdminConsole({ email }: { email: string }) {
                     </div>
                     <div>
                       <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
-                        Crop Prices & Status Management
+                        Crop catalogue
                       </h3>
                       <p className="text-[11px] text-white/50">
-                        Guaranteed pricing directory across active commodities ({filteredCrops.length} matching)
+                        Search in English, Marathi or Hindi.
                       </p>
                     </div>
                   </div>
@@ -1110,13 +1091,13 @@ function AdminConsole({ email }: { email: string }) {
                   </div>
 
                   <select
+                    aria-label="Sort crops"
                     value={cropSortOrder}
-                    onChange={(e) => setCropSortOrder(e.target.value as any)}
+                    onChange={(e) => setCropSortOrder(e.target.value)}
                     className="h-11 rounded-2xl border border-white/10 bg-[#0c120f] px-3.5 text-xs text-white outline-none focus:border-emerald-500/40"
                   >
-                    <option value="name">Sort: A-Z Alphabetical</option>
-                    <option value="price-desc">Sort: Highest Price First</option>
-                    <option value="price-asc">Sort: Lowest Price First</option>
+                    <option value="asc">Name A–Z</option>
+                    <option value="desc">Name Z–A</option>
                   </select>
                 </div>
 
@@ -1127,9 +1108,7 @@ function AdminConsole({ email }: { email: string }) {
                       <tr>
                         <th className="px-4 py-3.5">Commodity</th>
                         <th className="px-4 py-3.5">Unit</th>
-                        <th className="px-4 py-3.5">Modal Price</th>
-                        <th className="px-4 py-3.5">Min – Max Band</th>
-                        <th className="px-4 py-3.5">Feed Status</th>
+                        <th className="px-4 py-3.5">Reported prices</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.04]">
@@ -1141,7 +1120,7 @@ function AdminConsole({ email }: { email: string }) {
                           <td className="px-4 py-3.5">
                             <div className="flex items-center gap-3">
                               <span className="grid size-9 place-items-center rounded-xl border border-white/[0.07] bg-white/[0.04] text-lg group-hover:scale-110 transition-transform">
-                                {crop.emoji}
+                                <CropPhoto crop={crop} className="size-9 rounded-xl" />
                               </span>
                               <div>
                                 <p className="font-semibold text-white group-hover:text-emerald-300 transition-colors">
@@ -1156,23 +1135,20 @@ function AdminConsole({ email }: { email: string }) {
                           <td className="px-4 py-3.5 font-mono text-[11px] text-white/60">
                             /{crop.unit}
                           </td>
-                          <td className="px-4 py-3.5 font-display font-extrabold text-white text-sm">
-                            ₹{crop.defaultPrice.modalPrice.toLocaleString("en-IN")}
-                          </td>
-                          <td className="px-4 py-3.5 font-mono text-[11px] text-white/55 whitespace-nowrap">
-                            ₹{crop.defaultPrice.minPrice.toLocaleString("en-IN")} – ₹{crop.defaultPrice.maxPrice.toLocaleString("en-IN")}
-                          </td>
                           <td className="px-4 py-3.5">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-1 text-[10px] font-bold text-emerald-300 whitespace-nowrap">
-                              <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-                              Active Live Feed
-                            </span>
+                            <Link
+                              to="/crops"
+                              search={{ crop: crop.id }}
+                              className="text-emerald-300 underline underline-offset-4"
+                            >
+                              Choose district
+                            </Link>
                           </td>
                         </tr>
                       ))}
                       {filteredCrops.length === 0 && (
                         <tr>
-                          <td colSpan={5} className="p-8 text-center text-white/45">
+                          <td colSpan={3} className="p-8 text-center text-white/45">
                             No commodities match &quot;{cropSearch}&quot;
                           </td>
                         </tr>
@@ -1182,13 +1158,14 @@ function AdminConsole({ email }: { email: string }) {
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-white/45 pt-1">
-                  <span>Showing {filteredCrops.length} of {crops.length} verified commodities</span>
-                  <span>Synced with centralized market provider</span>
+                  <span>
+                    Showing {filteredCrops.length} of {crops.length} crops
+                  </span>
                 </div>
               </div>
 
               {/* ------------------------------------------------------------ */}
-              {/* PART 3: CENTER-RIGHT - MITRA AI DIAGNOSTICS & QUERY LOGS     */}
+              {/* PART 3: CENTER-RIGHT - AGRIVISTA AI DIAGNOSTICS & QUERY LOGS     */}
               {/* ------------------------------------------------------------ */}
               <div
                 id="admin-mitra-ai"
@@ -1202,7 +1179,7 @@ function AdminConsole({ email }: { email: string }) {
                     </div>
                     <div>
                       <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
-                        Mitra AI Diagnostics & Logs
+                        AgriVista AI Diagnostics & Logs
                       </h3>
                       <p className="text-[11px] text-white/50">
                         Live queries, topic classification, and telemetry
@@ -1844,7 +1821,7 @@ function AdminConsole({ email }: { email: string }) {
         <a
           href="#admin-crops-grid"
           className="press flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-white/60 hover:text-white transition-colors"
-          title="Jump to Crop Prices"
+          title="Jump to crop catalogue"
         >
           <Layers className="size-3.5" />
           <span className="hidden sm:inline">Crops</span>
@@ -1853,7 +1830,7 @@ function AdminConsole({ email }: { email: string }) {
         <a
           href="#admin-mitra-ai"
           className="press flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-white/60 hover:text-white transition-colors"
-          title="Jump to Mitra AI Telemetry"
+          title="Jump to AgriVista AI Telemetry"
         >
           <Sparkles className="size-3.5 text-purple-400" />
           <span className="hidden sm:inline">AI Telemetry</span>

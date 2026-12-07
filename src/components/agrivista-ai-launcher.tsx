@@ -5,24 +5,24 @@ import { useFeature } from "@/lib/features";
 import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
-import { MitraAiLogo } from "@/components/mitra-ai-logo";
+import { AgriVistaAiLogo } from "@/components/agrivista-ai-logo";
 
-const DeferredMitraAI = lazy(() =>
-  import("@/components/mitra-ai").then((module) => ({
-    default: module.MitraAI,
+const DeferredAgriVistaAI = lazy(() =>
+  import("@/components/agrivista-ai").then((module) => ({
+    default: module.AgriVistaAI,
   })),
 );
 
-const ORB_STORAGE_KEY = "market-mitra-mitra-orb-v2";
+const ORB_STORAGE_KEY = "agrivista-ai-orb-v2";
 const ORB_SIZE_DESKTOP = 64;
 const ORB_SIZE_MOBILE = 56;
 
 type Position = { x: number; y: number };
 
 const openLabel = {
-  en: "Open Mitra",
-  mr: "मित्र उघडा",
-  hi: "मित्र खोलें",
+  en: "Open AgriVista AI",
+  mr: "AgriVista AI उघडा",
+  hi: "AgriVista AI खोलें",
 } as const;
 
 function clampOrbPosition(position: Position): Position {
@@ -129,15 +129,15 @@ function LauncherOrb({
       {/* Sleek Intelligent Hover Tooltip Badge */}
       <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-200/90 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-800 opacity-0 shadow-[0_4px_12px_rgba(0,0,0,0.08)] backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100 flex items-center gap-1.5">
         <span className="size-1.5 rounded-full bg-emerald-600 shadow-[0_0_4px_#059669]" />
-        <span>Mitra AI</span>
+        <span>AgriVista AI</span>
       </span>
 
-      <MitraAiLogo size="lg" active={false} pulse={true} withOrb={true} />
+      <AgriVistaAiLogo size="lg" active={false} pulse={true} withOrb={true} />
     </button>
   );
 }
 
-export function MitraAILauncher() {
+export function AgriVistaAILauncher() {
   const { session, user } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const flag = useFeature("mitra_ai");
@@ -234,7 +234,7 @@ export function MitraAILauncher() {
           </>
         }
       >
-        <DeferredMitraAI initialOpen />
+        <DeferredAgriVistaAI initialOpen />
       </Suspense>
     );
   }

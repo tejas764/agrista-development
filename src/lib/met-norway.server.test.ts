@@ -131,7 +131,7 @@ test("sends an identifying User-Agent, rounds coordinates, and caches until Expi
     });
   };
 
-  const appAgent = "MarketMitra/1.0 (weather@example.com)";
+  const appAgent = "AgriVista/1.0 (weather@example.com)";
   await fetchMetNorwayForecast(18.71601, 73.77102, request, now, appAgent);
   await fetchMetNorwayForecast(18.71602, 73.77103, request, now + 30_000, appAgent);
 
@@ -162,7 +162,7 @@ test("revalidates expired MET Norway cache with If-Modified-Since", async () => 
     });
   };
 
-  const appAgent = "MarketMitra/1.0 (weather@example.com)";
+  const appAgent = "AgriVista/1.0 (weather@example.com)";
   await fetchMetNorwayForecast(18.71611, 73.77111, fetchImpl, now, appAgent);
   const cached = await fetchMetNorwayForecast(
     18.71611,

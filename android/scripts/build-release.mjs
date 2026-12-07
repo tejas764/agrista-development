@@ -2,12 +2,12 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 
-const keystore = process.env.MARKETMITRA_ANDROID_KEYSTORE;
-const keyAlias = process.env.MARKETMITRA_ANDROID_KEY_ALIAS;
+const keystore = process.env.AGRIVISTA_ANDROID_KEYSTORE;
+const keyAlias = process.env.AGRIVISTA_ANDROID_KEY_ALIAS;
 
 if (!keystore || !keyAlias || !existsSync(resolve(keystore))) {
   console.error(
-    "Set MARKETMITRA_ANDROID_KEYSTORE to an existing keystore outside this repository and MARKETMITRA_ANDROID_KEY_ALIAS to its key alias.",
+    "Set AGRIVISTA_ANDROID_KEYSTORE to an existing keystore outside this repository and AGRIVISTA_ANDROID_KEY_ALIAS to its key alias.",
   );
   process.exit(1);
 }

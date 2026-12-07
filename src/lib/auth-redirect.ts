@@ -1,5 +1,5 @@
 const DEFAULT_POST_AUTH_PATH = "/home";
-const INTERNAL_REDIRECT_ORIGIN = "https://marketmitra.invalid";
+const INTERNAL_REDIRECT_ORIGIN = "https://agrivista.invalid";
 
 export function getOAuthCallbackUrl(origin: string): string {
   return new URL("/auth", origin).toString();

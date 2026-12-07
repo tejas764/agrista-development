@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useId } from "react";
 import {
   Dialog,
   DialogContent,
@@ -7,6 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   INDIAN_STATES_HIERARCHY,
@@ -42,6 +43,7 @@ export function LocationDialog({
   currentLocation,
   onSave,
 }: LocationDialogProps) {
+  const { t } = useLang();
   // Selection states
   const [selectedState, setSelectedState] = useState<string>("");
   const [selectedDistrict, setSelectedDistrict] = useState<string>("");
@@ -143,8 +145,9 @@ export function LocationDialog({
     setSelectedVillage(newVillage);
   };
 
+  const isValidSelection = Boolean(selectedState && selectedDistrict);
   const handleConfirm = async () => {
-    if (!selectedState || !selectedDistrict || !selectedTaluka) return;
+    if (!isValidSelection) return;
 
     setSaving(true);
     try {
@@ -163,8 +166,6 @@ export function LocationDialog({
     }
   };
 
-  const isValidSelection = Boolean(selectedState && selectedDistrict && selectedTaluka);
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md p-5 sm:max-w-lg sm:p-6 max-h-[90vh] overflow-y-auto">
@@ -174,69 +175,20 @@ export function LocationDialog({
               <MapPin className="size-4" />
             </span>
             <DialogTitle className="text-base font-extrabold sm:text-lg">
-              Select Farm Location
+              {t("chooseLocation")}
             </DialogTitle>
           </div>
           <DialogDescription className="text-xs text-muted-foreground">
-            Choose your administrative location in sequence: State &rarr; District &rarr; City /
-            Taluka &rarr; Village.
+            {t("districtRequired")}
           </DialogDescription>
         </DialogHeader>
-
-        {/* Stepper Indicator */}
-        <div className="grid grid-cols-4 gap-1.5 py-1 text-[10px] font-bold">
-          <div
-            className={`flex items-center gap-1 rounded-lg px-2 py-1.5 ${
-              selectedState ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-            }`}
-          >
-            <span>1. State</span>
-            {selectedState && <Check className="size-3" />}
-          </div>
-          <div
-            className={`flex items-center gap-1 rounded-lg px-2 py-1.5 ${
-              selectedDistrict
-                ? "bg-primary/10 text-primary"
-                : selectedState
-                  ? "bg-muted text-foreground"
-                  : "bg-muted/40 text-muted-foreground/60"
-            }`}
-          >
-            <span className="truncate">2. District</span>
-            {selectedDistrict && <Check className="size-3" />}
-          </div>
-          <div
-            className={`flex items-center gap-1 rounded-lg px-2 py-1.5 ${
-              selectedTaluka
-                ? "bg-primary/10 text-primary"
-                : selectedDistrict
-                  ? "bg-muted text-foreground"
-                  : "bg-muted/40 text-muted-foreground/60"
-            }`}
-          >
-            <span className="truncate">3. Taluka</span>
-            {selectedTaluka && <Check className="size-3" />}
-          </div>
-          <div
-            className={`flex items-center gap-1 rounded-lg px-2 py-1.5 ${
-              selectedVillage
-                ? "bg-primary/10 text-primary"
-                : selectedTaluka
-                  ? "bg-muted text-foreground"
-                  : "bg-muted/40 text-muted-foreground/60"
-            }`}
-          >
-            <span className="truncate">4. Village</span>
-            {selectedVillage && <Check className="size-3" />}
-          </div>
-        </div>
 
         {/* Error message */}
         {loadError && (
           <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
             <AlertCircle className="size-4 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-bold">Unable to load locations</p>
+              <p className="font-bold">{t("locationLoadError")}</p>
               <p className="mt-0.5 text-[11px] text-destructive/90">{loadError}</p>
             </div>
             <Button
@@ -260,7 +212,7 @@ export function LocationDialog({
                 }
               }}
             >
-              Retry
+              {t("retry")}
             </Button>
           </div>
         )}
@@ -269,23 +221,23 @@ export function LocationDialog({
         <div className="space-y-4 pt-1">
           {/* 1. STATE */}
           <SearchableSelect
-            label="1. State / Union Territory"
-            placeholder="Search & select state..."
+            label={t("state")}
+            placeholder={t("selectState")}
             value={selectedState}
-            options={INDIAN_STATES_HIERARCHY as unknown as string[]}
+            options={INDIAN_STATES_HIERARCHY}
             onChange={handleStateChange}
             disabled={saving}
           />
 
           {/* 2. DISTRICT */}
           <SearchableSelect
-            label="2. District"
+            label={t("district")}
             placeholder={
               !selectedState
-                ? "Select a state first"
+                ? t("selectState")
                 : loadingStateData
-                  ? "Loading districts..."
-                  : "Search & select district..."
+                  ? t("loadingDistricts")
+                  : t("selectDistrict")
             }
             value={selectedDistrict}
             options={availableDistricts}
@@ -299,10 +251,9 @@ export function LocationDialog({
 
           {/* 3. CITY / TALUKA */}
           <SearchableSelect
-            label="3. City / Taluka"
-            placeholder={
-              !selectedDistrict ? "Select a district first" : "Search & select city / taluka..."
-            }
+            label={t("townOrTaluka")}
+            optional
+            placeholder={!selectedDistrict ? t("selectDistrict") : t("selectTaluka")}
             value={selectedTaluka}
             options={availableTalukas}
             onChange={handleTalukaChange}
@@ -317,13 +268,13 @@ export function LocationDialog({
           {/* 4. VILLAGE */}
           <div>
             <SearchableSelect
-              label="4. Village (Optional)"
+              label={t("villageOnly")}
               placeholder={
                 !selectedTaluka
-                  ? "Select city/taluka first"
+                  ? t("selectTaluka")
                   : availableVillages.length === 0
                     ? "Village records not available"
-                    : "Search village (or save at taluka level)..."
+                    : t("selectVillage")
               }
               value={selectedVillage}
               options={availableVillages}
@@ -353,7 +304,7 @@ export function LocationDialog({
         {selectedState && (
           <div className="rounded-xl border border-border/80 bg-muted/20 p-3 text-xs">
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Selected Hierarchy
+              {t("yourLocation")}
             </p>
             <p className="mt-1 font-bold text-foreground">
               {[selectedVillage, selectedTaluka, selectedDistrict, selectedState]
@@ -372,24 +323,24 @@ export function LocationDialog({
             disabled={saving}
             className="h-9 px-4 text-xs font-bold"
           >
-            Cancel
+            {t("cancel")}
           </Button>
           <Button
             type="button"
             size="sm"
             onClick={() => void handleConfirm()}
             disabled={!isValidSelection || saving}
-            className="h-9 px-4 text-xs font-bold gap-1.5"
+            className="h-11 px-4 text-sm font-bold gap-1.5"
           >
             {saving ? (
               <>
                 <Loader2 className="size-3.5 animate-spin" />
-                Saving...
+                {t("savingLocation")}
               </>
             ) : (
               <>
                 <Check className="size-3.5" />
-                Save Location
+                {t("saveLocation")}
               </>
             )}
           </Button>
@@ -417,13 +368,15 @@ function SearchableSelect({
   label: string;
   placeholder: string;
   value: string;
-  options: string[];
+  options: readonly string[];
   onChange: (val: string) => void;
   disabled?: boolean;
   loading?: boolean;
   optional?: boolean;
   emptyMessage?: string;
 }) {
+  const { t } = useLang();
+  const controlId = useId();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -458,49 +411,55 @@ function SearchableSelect({
   return (
     <div className="relative" ref={containerRef}>
       <div className="flex items-center justify-between mb-1">
-        <label className="text-[11px] font-bold text-foreground">{label}</label>
+        <label htmlFor={controlId} className="text-xs font-bold text-foreground">
+          {label}
+        </label>
         {optional && (
-          <span className="text-[10px] text-muted-foreground font-medium">(optional)</span>
+          <span className="text-[10px] text-muted-foreground font-medium">
+            {t("optionalField")}
+          </span>
         )}
       </div>
 
       {/* Trigger Button */}
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => setOpen((prev) => !prev)}
-        className={`flex h-10 w-full items-center justify-between rounded-xl border px-3 text-left text-xs transition-colors focus:outline-none focus:ring-1 focus:ring-primary ${
-          disabled
-            ? "bg-muted/40 text-muted-foreground/50 border-border/50 cursor-not-allowed"
-            : open
-              ? "border-primary bg-background ring-1 ring-primary"
-              : "border-border bg-background hover:bg-muted/40 text-foreground"
-        }`}
-      >
-        <span className={`truncate ${!value ? "text-muted-foreground" : "font-semibold"}`}>
-          {value || placeholder}
-        </span>
+      <div className="relative">
+        <button
+          id={controlId}
+          aria-expanded={open}
+          type="button"
+          disabled={disabled}
+          onClick={() => setOpen((prev) => !prev)}
+          className={`flex h-11 w-full items-center justify-between rounded-xl border px-3 text-left text-xs transition-colors focus:outline-none focus:ring-1 focus:ring-primary ${
+            disabled
+              ? "bg-muted/40 text-muted-foreground/50 border-border/50 cursor-not-allowed"
+              : open
+                ? "border-primary bg-background ring-1 ring-primary"
+                : "border-border bg-background hover:bg-muted/40 text-foreground"
+          }`}
+        >
+          <span className={`truncate pr-5 ${!value ? "text-muted-foreground" : "font-semibold"}`}>
+            {value || placeholder}
+          </span>
 
-        <div className="flex items-center gap-1 text-muted-foreground">
-          {loading ? (
-            <Loader2 className="size-3.5 animate-spin text-primary" />
-          ) : value && !disabled ? (
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
-                onChange("");
-              }}
-              className="grid size-4 place-items-center rounded-full hover:bg-muted"
-            >
-              <X className="size-3 text-muted-foreground hover:text-foreground" />
-            </span>
-          ) : (
-            <ChevronDown className="size-3.5" />
-          )}
-        </div>
-      </button>
+          <div className="flex items-center gap-1 text-muted-foreground">
+            {loading ? (
+              <Loader2 className="size-3.5 animate-spin text-primary" />
+            ) : (
+              <ChevronDown className="size-3.5" />
+            )}
+          </div>
+        </button>
+        {value && !disabled && (
+          <button
+            type="button"
+            aria-label={t("clearChoice") + " · " + label}
+            onClick={() => onChange("")}
+            className="absolute right-8 top-0 grid h-11 w-8 place-items-center text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-3.5" />
+          </button>
+        )}
+      </div>
 
       {/* Dropdown Panel */}
       {open && !disabled && (
@@ -513,13 +472,15 @@ function SearchableSelect({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Type to search..."
+              aria-label={label}
+              placeholder={t("searchLocation")}
               className="h-7 w-full bg-transparent text-xs text-popover-foreground placeholder:text-muted-foreground focus:outline-none"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
+                aria-label={t("clearSearch")}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <X className="size-3" />

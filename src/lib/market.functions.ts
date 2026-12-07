@@ -31,7 +31,7 @@ export type MandiPricesResult =
       latestDate: string;
       /** When data.gov.in last published/refreshed the dataset (ISO). */
       sourceUpdatedAt: string | null;
-      /** When MarketMitra performed this fetch (ISO) — never shown as the price date. */
+      /** When AgriVista performed this fetch (ISO) — never shown as the price date. */
       fetchedAt: string;
       source: string;
     }

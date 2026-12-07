@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-const WEB_FCM_TOKEN_KEY = "marketmitra-web-fcm-token";
+const WEB_FCM_TOKEN_KEY = "agrivista-web-fcm-token";
 const SW_PATH = "/firebase-messaging-sw.js";
 
 export type WebPushPermissionState = NotificationPermission | "unsupported";

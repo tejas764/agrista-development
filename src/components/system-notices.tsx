@@ -129,7 +129,7 @@ export function SystemNotices() {
     };
     document.addEventListener("visibilitychange", onVisible);
     const channel = supabase
-      .channel(`market-mitra-notices-${user.id}`)
+      .channel(`agrivista-notices-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "system_notices" }, refresh)
       .subscribe();
 
@@ -167,7 +167,7 @@ export function SystemNotices() {
                 </span>
                 <div>
                   <p className="text-[11px] font-bold tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
-                    MARKET MITRA ANNOUNCEMENT
+                    AGRIVISTA ANNOUNCEMENT
                   </p>
                   <p className="mt-1 text-xs capitalize text-slate-500 dark:text-slate-400">
                     {current.severity} notice · {publishedAt}

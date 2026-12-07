@@ -1,9 +1,9 @@
 import type { Lang } from "./crops";
 
-/** Emotional colour Mitra can speak with. Kept subtle — never theatrical. */
+/** Emotional colour AgriVista AI can speak with. Kept subtle — never theatrical. */
 export type VoiceMood = "friendly" | "informative" | "concerned" | "reassuring" | "happy";
 
-export type MitraVoice = {
+export type AgriVistaVoice = {
   id: string;
   /** ElevenLabs voice id (licensed catalogue voices only — no cloning). */
   providerId: string;
@@ -12,8 +12,8 @@ export type MitraVoice = {
   gender: "female" | "male";
 };
 
-/** Licensed ElevenLabs catalogue voices, presented as Mitra voice identities. */
-export const MITRA_VOICES: MitraVoice[] = [
+/** Licensed ElevenLabs catalogue voices, presented as AgriVista AI voice identities. */
+export const AGRIVISTA_VOICES: AgriVistaVoice[] = [
   {
     id: "aarohi",
     providerId: "EXAVITQu4vr4xnSDxMaL",
@@ -82,8 +82,8 @@ export const MITRA_VOICES: MitraVoice[] = [
   },
 ];
 
-export function findVoice(id: string): MitraVoice {
-  return MITRA_VOICES.find((v) => v.id === id) ?? MITRA_VOICES[0]!;
+export function findVoice(id: string): AgriVistaVoice {
+  return AGRIVISTA_VOICES.find((v) => v.id === id) ?? AGRIVISTA_VOICES[0]!;
 }
 
 /**
@@ -159,7 +159,7 @@ export function detectMood(text: string): VoiceMood {
 }
 
 export const VOICE_PREVIEW: Record<Lang, string> = {
-  en: "Namaste, I am Mitra. Today's onion rate in your nearest mandi looks steady, so you have time to plan.",
-  mr: "नमस्कार, मी मित्र. तुमच्या जवळच्या बाजारात आज कांद्याचा दर स्थिर दिसतो, त्यामुळे नियोजनासाठी वेळ आहे.",
-  hi: "नमस्ते, मैं मित्र हूँ. आपकी नज़दीकी मंडी में आज प्याज़ का भाव स्थिर दिख रहा है, इसलिए योजना बनाने का समय है.",
+  en: "Namaste, I am AgriVista AI. Choose a crop and a district to explore reported mandi prices.",
+  mr: "नमस्कार, मी AgriVista AI. बाजारभाव पाहण्यासाठी पीक आणि जिल्हा निवडा.",
+  hi: "नमस्ते, मैं AgriVista AI हूँ। मंडी के भाव देखने के लिए फसल और ज़िला चुनें।",
 };

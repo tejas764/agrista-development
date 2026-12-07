@@ -1,4 +1,4 @@
-package app.marketmitra.android
+package app.agrivista.android
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -9,7 +9,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import java.util.Locale
 
-class MarketMitraMessagingService : FirebaseMessagingService() {
+class AgriVistaMessagingService : FirebaseMessagingService() {
     companion object {
         var tokenListener: ((String) -> Unit)? = null
     }
@@ -37,14 +37,14 @@ class MarketMitraMessagingService : FirebaseMessagingService() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending)
             .setAutoCancel(true)
-            .setGroup("market_mitra_${category.lowercase(Locale.ROOT)}")
+            .setGroup("agrivista_${category.lowercase(Locale.ROOT)}")
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .build()
         NotificationManagerCompat.from(this).notify((data["notification_id"] ?: target + title).hashCode(), notification)
     }
 
     override fun onNewToken(token: String) {
-        getSharedPreferences("market_mitra_native", MODE_PRIVATE)
+        getSharedPreferences("agrivista_native", MODE_PRIVATE)
             .edit().putString("fcm_token", token).apply()
         tokenListener?.invoke(token)
     }

@@ -1,5 +1,5 @@
 /**
- * Live data readers for Mitra AI. These hit the same official sources the app
+ * Live data readers for AgriVista AI. These hit the same official sources the app
  * screens use — AGMARKNET (data.gov.in) for mandi prices and Open-Meteo for
  * weather — so the assistant never invents numbers.
  */
@@ -50,7 +50,7 @@ export async function readMandiPrices(input: {
       note: null,
     };
   } catch (error) {
-    console.error("mitra mandi read failed", error);
+    console.error("AgriVista mandi read failed", error);
     return { ok: false as const, error: "The government market price service is unavailable." };
   }
 }
@@ -95,7 +95,7 @@ export async function readWeather(input: { latitude: number; longitude: number }
       source: "Open-Meteo forecast (IST)",
     };
   } catch (error) {
-    console.error("mitra weather read failed", error);
+    console.error("AgriVista weather read failed", error);
     return { ok: false as const, error: "The weather service is unavailable right now." };
   }
 }

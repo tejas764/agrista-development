@@ -91,7 +91,7 @@ export function FeedbackCentre() {
           We&apos;d love your feedback
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Your thoughts help us make MarketMitra better for every farmer.
+          Your thoughts help us make AgriVista better for every farmer.
         </p>
       </div>
 
@@ -142,7 +142,7 @@ export function FeedbackCentre() {
                 <CheckCircle2 className="size-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-base font-extrabold">
-                Thank you for helping us improve MarketMitra.
+                Thank you for helping us improve AgriVista.
               </h3>
               <p className="mt-2 text-sm text-muted-foreground">
                 Your feedback has been received successfully.

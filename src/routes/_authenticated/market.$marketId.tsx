@@ -1,3 +1,5 @@
+import { LocationCard } from "@/components/location-card";
+import { CropPhoto } from "@/components/crop-photo";
 import { lazy, Suspense } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buildPageHead, canonicalUrl, SITE_URL } from "@/lib/seo";
@@ -58,7 +60,7 @@ const MarketHistoryBarChart = lazy(
 
 const searchSchema = z.object({
   crop: z.string().catch("onion"),
-  state: z.string().catch("Maharashtra"),
+  state: z.string().catch(""),
   district: z.string().catch(""),
 });
 
@@ -66,7 +68,7 @@ export const Route = createFileRoute("/_authenticated/market/$marketId")({
   validateSearch: searchSchema,
   head: ({ params }) =>
     buildPageHead({
-      title: `${params.marketId} Mandi Prices | MarketMitra`,
+      title: `${params.marketId} Mandi Prices | AgriVista`,
       description: `Recorded price range, price history, and reporting dates for the ${params.marketId} APMC mandi.`,
       path: `/market/${params.marketId}`,
       scripts: SITE_URL
@@ -101,8 +103,8 @@ function MarketDetailPage() {
   const { crop: cropId, state: searchState, district: searchDistrict } = Route.useSearch();
   const { location } = useLocationContext();
 
-  const effectiveDistrict = searchDistrict || location?.district || "Nashik";
-  const effectiveState = searchState || location?.state || "Maharashtra";
+  const effectiveDistrict = searchDistrict || location?.district || "";
+  const effectiveState = searchState || location?.state || "";
 
   const crop = findCrop(cropId) ?? crops[0]!;
 
@@ -117,7 +119,7 @@ function MarketDetailPage() {
 
   const historyQuery = useQuery({
     queryKey: ["history", crop.commodity, effectiveState, effectiveDistrict, marketId],
-    enabled: Boolean(effectiveDistrict),
+    enabled: Boolean(effectiveState && effectiveDistrict),
     queryFn: () =>
       fetchPriceHistory({
         data: {
@@ -136,6 +138,15 @@ function MarketDetailPage() {
     label: formatIstDate(point.date).slice(0, 6),
     price: point.modal,
   }));
+
+  if (!effectiveDistrict || !effectiveState) {
+    return (
+      <Screen>
+        <TopBar title={marketId} back="/crops" />
+        <LocationCard className="mx-auto mt-5 max-w-xl" />
+      </Screen>
+    );
+  }
 
   if (!activeRecord) {
     return (
@@ -211,7 +222,7 @@ function MarketDetailPage() {
 
     if (lang === "mr") {
       message = [
-        `📊 *मार्केटमित्र - कृषी उत्पन्न बाजार समिती (APMC) भाव अहवाल*`,
+        `📊 *AgriVista - कृषी उत्पन्न बाजार समिती (APMC) भाव अहवाल*`,
         `──────────────────────`,
         `📍 *बाजार समिती:* ${marketId} APMC (${effectiveDistrict}, ${effectiveState})`,
         `🌾 *शेतमाल:* ${cropDisplay}`,
@@ -233,11 +244,11 @@ function MarketDetailPage() {
         `🔗 *थेट बाजारभाव आणि अंदाज येथे पहा:*`,
         `${shareUrl}`,
         `──────────────────────`,
-        `_शेतकऱ्यांच्या हक्काचा डिजिटल बाजारमित्र - MarketMitra_`,
+        `_AgriVista_`,
       ].join("\n");
     } else if (lang === "hi") {
       message = [
-        `📊 *मार्केटमित्र - कृषि उपज मंडी (APMC) भाव रिपोर्ट*`,
+        `📊 *AgriVista - कृषि उपज मंडी (APMC) भाव रिपोर्ट*`,
         `──────────────────────`,
         `📍 *मंडी:* ${marketId} APMC (${effectiveDistrict}, ${effectiveState})`,
         `🌾 *फसल:* ${cropDisplay}`,
@@ -259,11 +270,11 @@ function MarketDetailPage() {
         `🔗 *लाइव मंडी भाव व AI पूर्वानुमान देखें:*`,
         `${shareUrl}`,
         `──────────────────────`,
-        `_किसानों के लिए पारदर्शी डिजिटल मंडी - MarketMitra_`,
+        `_किसानों के लिए पारदर्शी डिजिटल मंडी - AgriVista_`,
       ].join("\n");
     } else {
       message = [
-        `📊 *MarketMitra APMC Market Intelligence Report*`,
+        `📊 *AgriVista APMC Market Intelligence Report*`,
         `──────────────────────`,
         `📍 *Mandi:* ${marketId} APMC (${effectiveDistrict}, ${effectiveState})`,
         `🌾 *Crop:* ${cropDisplay}`,
@@ -282,7 +293,7 @@ function MarketDetailPage() {
         `• 14-Day Peak: ${inr(maxHistoryModal)} / Quintal`,
         `• Verification: ${activeRecord.source}`,
         ``,
-        `🔗 *View Live Mandi Analysis on MarketMitra:*`,
+        `🔗 *View Live Mandi Analysis on AgriVista:*`,
         `${shareUrl}`,
         `──────────────────────`,
         `_Empowering farmers with transparent APMC intelligence_`,
@@ -385,7 +396,7 @@ function MarketDetailPage() {
                   </span>
                   <span>·</span>
                   <span className="flex items-center gap-1">
-                    <span>{crop.emoji}</span>
+                    <CropPhoto crop={crop} className="size-6 rounded-md" />
                     <strong className="text-foreground">{crop.name[lang]}</strong> ({crop.commodity})
                   </span>
                   <span>·</span>
@@ -675,7 +686,7 @@ function MarketDetailPage() {
 
                 <div>
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
-                    Mitra AI Neural Forecast
+                    AgriVista AI Neural Forecast
                   </div>
 
                   <h3 className="mt-1 font-display text-xl sm:text-2xl font-black text-white">

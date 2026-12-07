@@ -27,9 +27,9 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Screen, TopBar } from "@/components/app-shell";
 import { buildPageHead } from "@/lib/seo";
 
-const TITLE = "Terms & Conditions | MarketMitra";
+const TITLE = "Terms & Conditions | AgriVista";
 const DESC =
-  "Terms of use for MarketMitra: agricultural market information, weather updates, crop guidance, and farmer-to-farmer resource coordination.";
+  "Terms of use for AgriVista: agricultural market information, weather updates, crop guidance, and farmer-to-farmer resource coordination.";
 
 export const Route = createFileRoute("/terms")({
   head: () =>
@@ -49,8 +49,8 @@ const sections = [
     icon: Sparkles,
     accent: "blue",
     body: [
-      "Market Mitra is an agriculture information and coordination platform for Indian farmers. By creating an account or using the platform, you agree to use the service responsibly and according to these terms.",
-      "Market Mitra is designed to bring market information, agricultural guidance and farmer-to-farmer resource coordination into one place. It is an information product and coordination layer, not a guarantee of a particular agricultural or financial outcome.",
+      "AgriVista is an agriculture information and coordination platform for Indian farmers. By creating an account or using the platform, you agree to use the service responsibly and according to these terms.",
+      "AgriVista is designed to bring market information, agricultural guidance and farmer-to-farmer resource coordination into one place. It is an information product and coordination layer, not a guarantee of a particular agricultural or financial outcome.",
     ],
   },
   {
@@ -60,9 +60,9 @@ const sections = [
     icon: FileText,
     accent: "green",
     body: [
-      "Market Mitra may use public market-price datasets and market reporting sources such as AGMARKNET or government-published data where applicable. The source, reporting date and freshness status displayed with a figure are the relevant context for that information.",
+      "AgriVista may use public market-price datasets and market reporting sources such as AGMARKNET or government-published data where applicable. The source, reporting date and freshness status displayed with a figure are the relevant context for that information.",
       "A displayed price is a reported market figure, not an offer or guaranteed selling price. Actual rates can vary because of crop quality, variety, grade, moisture, arrivals, demand, local conditions, commissions and negotiation.",
-      "Market Mitra does not promise that a displayed price will be available when you reach a market or that using the information will result in a particular income.",
+      "AgriVista does not promise that a displayed price will be available when you reach a market or that using the information will result in a particular income.",
     ],
   },
   {
@@ -79,24 +79,24 @@ const sections = [
   {
     number: "04",
     label: "CROP INTELLIGENCE",
-    heading: "Crop diagnosis and Mitra AI",
+    heading: "Crop diagnosis and AgriVista AI",
     icon: ScanLine,
     accent: "purple",
     body: [
-      "Crop diagnosis and Mitra AI provide automated assistance based on the information supplied to the platform. Results may be incomplete or incorrect and should not be treated as a confirmed agricultural diagnosis.",
-      "Mitra AI means Agriculture Intelligence within Market Mitra. It is intended to help users understand agricultural information, not replace a qualified agronomist, agricultural officer or local expert.",
+      "Crop diagnosis and AgriVista AI provide automated assistance based on the information supplied to the platform. Results may be incomplete or incorrect and should not be treated as a confirmed agricultural diagnosis.",
+      "AgriVista AI means Agriculture Intelligence within AgriVista. It is intended to help users understand agricultural information, not replace a qualified agronomist, agricultural officer or local expert.",
       "Never use an automated suggestion as permission to ignore a product label, legally required instruction or professional agricultural advice. Always follow the approved label, dose, safety instructions and applicable waiting period for agricultural products.",
     ],
   },
   {
     number: "05",
     label: "FARMER NETWORK",
-    heading: "Mitra Link coordination",
+    heading: "AgriVista Link coordination",
     icon: Globe2,
     accent: "green",
     body: [
-      "Mitra Link is designed to connect farmers for machines and other farm resources. It is a coordination feature and does not itself create a rental contract, guarantee a transaction or guarantee the condition or availability of equipment.",
-      "The farmers involved are responsible for agreeing on rental terms, timing, payment, equipment condition, operation and safety. Market Mitra is not a party to those private arrangements.",
+      "AgriVista Link is designed to connect farmers for machines and other farm resources. It is a coordination feature and does not itself create a rental contract, guarantee a transaction or guarantee the condition or availability of equipment.",
+      "The farmers involved are responsible for agreeing on rental terms, timing, payment, equipment condition, operation and safety. AgriVista is not a party to those private arrangements.",
       "Users must list resources they genuinely own or are authorised to offer, provide accurate information and keep their contact information truthful. Unsafe, restricted or prohibited listings may be removed.",
       "Contact information should only be used for the legitimate purpose for which it was shared. Harassment, spam, impersonation or misuse of another user's information is not permitted.",
     ],
@@ -109,7 +109,7 @@ const sections = [
     accent: "blue",
     body: [
       "You are responsible for keeping your account information accurate and for protecting your login credentials. Do not knowingly allow another person to use your account in a way that misrepresents who is using the service.",
-      "If you notice suspicious account activity, incorrect profile information or unauthorised use, contact Market Mitra so the issue can be reviewed.",
+      "If you notice suspicious account activity, incorrect profile information or unauthorised use, contact AgriVista so the issue can be reviewed.",
       "Location and device permissions are used only where a feature needs them. You can control permissions through your device or browser settings, although some location-dependent features may not work without the required permission.",
     ],
   },
@@ -120,8 +120,8 @@ const sections = [
     icon: ShieldCheck,
     accent: "cyan",
     body: [
-      "Use Market Mitra only for legitimate agricultural information and coordination. Do not attempt to break access controls, interfere with the service, introduce malicious code or deliberately overload the platform.",
-      "Do not scrape, resell or republish platform information in a way that violates applicable rights or restrictions. Do not impersonate another person, organisation, government body or Market Mitra representative.",
+      "Use AgriVista only for legitimate agricultural information and coordination. Do not attempt to break access controls, interfere with the service, introduce malicious code or deliberately overload the platform.",
+      "Do not scrape, resell or republish platform information in a way that violates applicable rights or restrictions. Do not impersonate another person, organisation, government body or AgriVista representative.",
       "Do not upload unlawful, fraudulent, abusive or unsafe content. Listings and accounts may be restricted or removed when they violate these rules or create a meaningful risk to other users.",
     ],
   },
@@ -132,8 +132,8 @@ const sections = [
     icon: Layers3,
     accent: "purple",
     body: [
-      "Market Mitra depends on external information, connectivity, device permissions and other technical systems. Information may occasionally be delayed, unavailable, incomplete or temporarily incorrect.",
-      "The service is provided on an as-is and as-available basis. To the maximum extent permitted by applicable law, Market Mitra is not responsible for losses arising from reliance on reported prices, forecasts, automated guidance, farmer-to-farmer arrangements, equipment use or service interruptions.",
+      "AgriVista depends on external information, connectivity, device permissions and other technical systems. Information may occasionally be delayed, unavailable, incomplete or temporarily incorrect.",
+      "The service is provided on an as-is and as-available basis. To the maximum extent permitted by applicable law, AgriVista is not responsible for losses arising from reliance on reported prices, forecasts, automated guidance, farmer-to-farmer arrangements, equipment use or service interruptions.",
       "Users remain responsible for making decisions appropriate to their own circumstances and for independently verifying information when the decision involves significant financial, agricultural or safety consequences.",
     ],
   },
@@ -144,8 +144,8 @@ const sections = [
     icon: ArrowUpRight,
     accent: "green",
     body: [
-      "Market Mitra may evolve as new features, datasets and agricultural workflows are introduced. These terms may therefore be updated to reflect changes in the product.",
-      "Market Mitra, its branding, interface, original visual design, software and original content remain protected by applicable intellectual-property laws. You may use the service as intended, but you may not present the product or its original materials as your own.",
+      "AgriVista may evolve as new features, datasets and agricultural workflows are introduced. These terms may therefore be updated to reflect changes in the product.",
+      "AgriVista, its branding, interface, original visual design, software and original content remain protected by applicable intellectual-property laws. You may use the service as intended, but you may not present the product or its original materials as your own.",
       "When these terms change, the updated version and effective date will be published on this page.",
     ],
   },
@@ -314,7 +314,7 @@ function TermsPage() {
             >
               <div className="mm-terms-live-label">
                 <span />
-                MARKET MITRA · TRUST LAYER
+                AGRIVISTA · TRUST LAYER
               </div>
 
               <div className="mm-terms-hero-title-wrap">
@@ -327,9 +327,9 @@ function TermsPage() {
               </div>
 
               <p className="mm-terms-hero-description">
-                The rules behind Market Mitra are built around one principle:
-                useful agricultural information should be clear about where it
-                comes from, what it means and where its limits are.
+                The rules behind AgriVista are built around one principle: useful agricultural
+                information should be clear about where it comes from, what it means and where its
+                limits are.
               </p>
 
               <div className="mm-terms-hero-actions">
@@ -381,7 +381,7 @@ function TermsPage() {
               >
                 <div className="mm-terms-core-face">
                   <div className="mm-terms-core-top">
-                    <span>MARKET MITRA</span>
+                    <span>AGRIVISTA</span>
                     <CheckCircle2 size={15} />
                   </div>
 
@@ -419,7 +419,7 @@ function TermsPage() {
 
               <div className="mm-terms-object-caption">
                 <CircleDot size={12} />
-                <span>MARKET MITRA / TRUST / 2026</span>
+                <span>AGRIVISTA / TRUST / 2026</span>
               </div>
             </motion.div>
 
@@ -454,9 +454,9 @@ function TermsPage() {
               <span>WHY THIS PAGE EXISTS</span>
               <h2>No mystery behind the product.</h2>
               <p>
-                Market Mitra connects information, agricultural guidance and
-                farmer coordination. These terms explain the boundaries of each
-                part so the product stays understandable as it grows.
+                AgriVista connects information, agricultural guidance and farmer coordination. These
+                terms explain the boundaries of each part so the product stays understandable as it
+                grows.
               </p>
             </div>
 
@@ -482,7 +482,7 @@ function TermsPage() {
           <section className="mm-terms-principles">
             <div className="mm-terms-principles-head">
               <div>
-                <span>MARKET MITRA / PRINCIPLES</span>
+                <span>AGRIVISTA / PRINCIPLES</span>
                 <h2>Three things we keep clear.</h2>
               </div>
               <span className="mm-terms-principles-code">MM.TRUST_03</span>
@@ -522,8 +522,8 @@ function TermsPage() {
                 <span>03 · CONNECTIONS</span>
                 <h3>A match is not a contract.</h3>
                 <p>
-                  Mitra Link helps farmers discover resources; the final
-                  arrangement remains between the people involved.
+                  AgriVista Link helps farmers discover resources; the final arrangement remains
+                  between the people involved.
                 </p>
                 <div className="mm-terms-principle-line" />
               </div>
@@ -535,7 +535,7 @@ function TermsPage() {
             <div className="mm-terms-document-heading">
               <div>
                 <span>TERMS / 01—09</span>
-                <h2>How Market Mitra works with you.</h2>
+                <h2>How AgriVista works with you.</h2>
               </div>
 
               <div className="mm-terms-document-hint">
@@ -610,7 +610,7 @@ function TermsPage() {
                     </div>
 
                     <div className="mm-terms-section-footer">
-                      <span>MARKET MITRA</span>
+                      <span>AGRIVISTA</span>
 
                       <div className="mm-terms-section-progress">
                         <span />
@@ -656,7 +656,7 @@ function TermsPage() {
             <div className="mm-terms-final-content">
               <div className="mm-terms-live-label">
                 <span />
-                MARKET MITRA · AGRICULTURE INTELLIGENCE
+                AGRIVISTA · AGRICULTURE INTELLIGENCE
               </div>
 
               <h2>
@@ -672,7 +672,7 @@ function TermsPage() {
               </p>
 
               <Link to="/about" className="mm-terms-final-link">
-                <span>Discover Market Mitra</span>
+                <span>Discover AgriVista</span>
                 <ArrowUpRight size={18} />
               </Link>
             </div>

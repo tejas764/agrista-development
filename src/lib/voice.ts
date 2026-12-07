@@ -6,7 +6,7 @@ import { detectMood, type VoiceMood } from "./voices";
 export type VoiceGender = "female" | "male";
 
 /**
- * Mitra voice personalities. These are real delivery profiles built on the
+ * AgriVista AI voice personalities. These are real delivery profiles built on the
  * device speech engine actually available in the browser — gender preference
  * plus rate/pitch shaping. No voice is invented: if the device has no matching
  * voice for a language, playback falls back to the closest available one.

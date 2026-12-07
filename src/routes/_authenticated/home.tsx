@@ -1,3 +1,5 @@
+import { CropPhoto } from "@/components/crop-photo";
+import { LogoMark } from "@/components/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { ComponentType, ReactNode } from "react";
@@ -43,7 +45,7 @@ import {
 export const Route = createFileRoute("/_authenticated/home")({
   head: () =>
     buildPageHead({
-      title: "Dashboard | MarketMitra",
+      title: "Dashboard | AgriVista",
       description:
         "Live APMC mandi prices, local farm weather, and market guidance for your district in one place.",
       path: "/home",
@@ -98,7 +100,7 @@ function HomePage() {
         : CloudSun
     : CloudSun;
 
-  const locationLabel = location?.place || location?.district || t("locationNeeded");
+  const locationLabel = location?.place || location?.district || t("chooseLocation");
 
   return (
     <Screen>
@@ -107,32 +109,33 @@ function HomePage() {
             HEADER / WELCOME
         ===================================================== */}
         <Reveal>
-          <header className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pb-4">
+          <header className="dashboard-intro">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Agricultural Intelligence Dashboard
-              </p>
-              <h1 className="mt-0.5 font-display text-xl font-black tracking-tight text-foreground sm:text-2xl">
-                {profile?.full_name ? `Welcome, ${profile.full_name}` : "MarketMitra Overview"}
+              <div className="dashboard-brand">
+                <LogoMark className="size-7" decorative />
+                AgriVista
+              </div>
+              <h1>
+                {profile?.full_name ? `${t("welcome")}, ${profile.full_name}` : t("dashboard")}
               </h1>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-2.5 py-1 text-[11px] font-bold text-foreground shadow-xs">
-                <MapPin className="size-3 text-primary" />
-                <span className="truncate max-w-[140px] sm:max-w-xs">{locationLabel}</span>
-              </span>
-              <span className="hidden text-border sm:inline">|</span>
-              <span className="tabular-nums text-[11px]">
+              <div className="dashboard-where">
+                <a href="#farm-location">
+                  <MapPin size={14} />
+                  {locationLabel}
+                </a>
+                <span aria-hidden="true">·</span>
                 <LiveClock />
-              </span>
+              </div>
             </div>
+            <Link to="/crops" className="dashboard-compare">
+              {t("compareMandi")} <ArrowRight size={17} />
+            </Link>
           </header>
         </Reveal>
 
         {(profileLoading || priceQuery.isLoading || weatherQuery.isLoading) && (
           <div className="mb-5">
-            <BrandLoader variant="inline" message="Bringing your agricultural insights together" />
+            <BrandLoader variant="inline" message={t("dashboard")} />
           </div>
         )}
 
@@ -162,7 +165,10 @@ function HomePage() {
               </Reveal>
             </div>
 
-            <div className="lg:col-span-5 xl:col-span-4">
+            <div
+              id="farm-location"
+              className="order-first scroll-mt-4 lg:order-none lg:col-span-5 xl:col-span-4"
+            >
               <Reveal delay={80}>
                 <LocationCard className="h-full" />
               </Reveal>
@@ -513,9 +519,7 @@ function MarketIntelligenceCard({
             Official Market Intelligence
           </p>
           <div className="mt-1 flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-xl bg-primary/10 text-lg">
-              {primary.emoji}
-            </span>
+            <CropPhoto crop={primary} className="size-10 rounded-xl" />
             <h2 className="font-display text-xl font-black tracking-tight text-foreground sm:text-2xl">
               {primary.name[lang]}
             </h2>
@@ -937,7 +941,7 @@ function MarketActivity({
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-muted/60 text-sm font-bold text-foreground">
-                  {index === 0 ? "1" : primary.emoji}
+                  {index + 1}
                 </span>
 
                 <div className="min-w-0">

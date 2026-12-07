@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import type { Lang } from "./crops";
-import { MITRA_VOICES } from "./voices";
+import { AGRIVISTA_VOICES } from "./voices";
 
 export type TextSize = "sm" | "md" | "lg";
 export type Density = "comfortable" | "compact";
@@ -114,7 +114,8 @@ function merge(raw: unknown): Settings {
   const parsed = (raw ?? {}) as Partial<Settings>;
   const voice = { ...DEFAULT_SETTINGS.voice, ...(parsed.voice ?? {}) };
   // Only voices the speech provider actually supports may be stored.
-  if (!MITRA_VOICES.some((v) => v.id === voice.voiceId)) voice.voiceId = DEFAULT_SETTINGS.voice.voiceId;
+  if (!AGRIVISTA_VOICES.some((v) => v.id === voice.voiceId))
+    voice.voiceId = DEFAULT_SETTINGS.voice.voiceId;
   return {
     chat: { ...DEFAULT_SETTINGS.chat, ...(parsed.chat ?? {}) },
     voice,

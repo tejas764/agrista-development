@@ -17,7 +17,7 @@ import { useLang } from "@/lib/i18n";
 import { usePageTracking } from "@/lib/analytics";
 import { isAccountOnlyPath, LOGIN_ENABLED } from "@/lib/access";
 import { featureKeyForPath, MaintenanceNotice, useFeature } from "@/lib/features";
-import { BrandLockup, LogoMark, Wordmark } from "./brand";
+import { BrandLockup } from "./brand";
 
 type ShellContextValue = {
   hasOuterShell: boolean;
@@ -45,11 +45,12 @@ const nav = (
 function useActive() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  return (to: string) => pathname === to || (to !== "/home" && pathname.startsWith(to));
+  return (to: string) =>
+    pathname === to ||
+    pathname.startsWith(to + "/") ||
+    (to === "/crops" && (pathname === "/markets" || pathname.startsWith("/market/")));
 }
 
-import { motion } from "motion/react";
-import { SPRINGS, useReducedMotion } from "@/lib/motion";
 
 export const BottomNav = memo(function BottomNav() {
   const { t } = useLang();
@@ -65,6 +66,7 @@ export const BottomNav = memo(function BottomNav() {
             <Link
               key={to}
               to={to}
+              aria-current={active ? "page" : undefined}
               className={`press group relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-center px-0.5 touch-manipulation ${
                 active ? "text-primary" : "text-muted-foreground hover:text-foreground"
               }`}
@@ -86,7 +88,7 @@ export const BottomNav = memo(function BottomNav() {
               </span>
 
               <span
-                className={`relative mt-0.5 w-full truncate px-0.5 text-center text-[8px] xs:text-[9px] font-bold leading-tight ${
+                className={`relative mt-0.5 w-full truncate px-0.5 text-center text-[10px] sm:text-xs font-bold leading-tight ${
                   active ? "text-primary" : ""
                 }`}
               >
@@ -104,23 +106,14 @@ export const BottomNav = memo(function BottomNav() {
 export const SideNav = memo(function SideNav() {
   const { t } = useLang();
   const isActive = useActive();
-  const reducedMotion = useReducedMotion();
-  const coarsePointer =
-    typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-  const simplifyMotion = reducedMotion || coarsePointer;
 
   return (
-    <aside className="app-sidebar fixed top-4 left-4 bottom-4 z-30 hidden h-[calc(100vh-32px)] w-64 flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-lg shadow-slate-900/5 lg:flex">
+    <aside className="app-sidebar fixed top-4 left-4 bottom-4 z-30 hidden h-[calc(100vh-32px)] w-64 flex-col rounded-2xl border border-slate-200/80 bg-card p-5 shadow-lg shadow-slate-900/5 lg:flex">
       <Link to="/home" className="flex items-center gap-3 px-2">
-        <LogoMark className="size-9" />
-        <Wordmark className="text-lg" />
+        <BrandLockup />
       </Link>
 
-      <p className="mt-9 px-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
-        Workspace
-      </p>
-
-      <nav className="mt-2 space-y-2">
+      <nav className="mt-8 space-y-2">
         {nav.map(({ to, icon: Icon, key }) => {
           const active = isActive(to);
 
@@ -128,6 +121,7 @@ export const SideNav = memo(function SideNav() {
             <Link
               key={to}
               to={to}
+              aria-current={active ? "page" : undefined}
               className={`press group relative flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-bold transition-all duration-200 ${
                 active
                   ? "border border-primary/25 bg-primary/10 text-primary shadow-[inset_0_2px_4px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)]"
@@ -146,14 +140,9 @@ export const SideNav = memo(function SideNav() {
         className="press group mt-auto flex items-center gap-3 rounded-2xl border border-transparent px-3.5 py-3 text-sm font-bold text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-200/90 hover:bg-slate-50/80 hover:text-foreground hover:shadow-[0_4px_10px_-2px_rgba(0,0,0,0.08),0_2px_4px_-1px_rgba(0,0,0,0.04)]"
       >
         <Info className="size-5 transition-transform duration-200 group-hover:scale-105" strokeWidth={1.9} />
-        About MarketMitra
+        {t("aboutApp")}
       </Link>
 
-      <p className="mt-3 px-3 text-[11px] leading-relaxed text-muted-foreground">
-        Official APMC mandi prices · Verified weather data
-        <br />
-        English · मराठी · हिंदी
-      </p>
     </aside>
   );
 });
@@ -233,13 +222,13 @@ export function TopBar({
       {back ? (
         <Link
           to={back}
-          className="press group grid size-9 shrink-0 place-items-center rounded-full bg-muted text-foreground transition-colors hover:bg-muted/80"
+          className="press group grid size-11 shrink-0 place-items-center rounded-full bg-muted text-foreground transition-colors hover:bg-muted/80"
           aria-label="Back"
         >
           <ChevronLeft className="size-5 transition-transform duration-200 group-hover:-translate-x-0.5" />
         </Link>
       ) : (
-        <span className="size-9 shrink-0 lg:hidden" />
+        <span className="size-11 shrink-0 lg:hidden" />
       )}
 
       <div className="min-w-0 text-center lg:text-left">
@@ -256,7 +245,7 @@ export function TopBar({
         {settings && (
           <Link
             to="/settings"
-            className="press group grid size-9 shrink-0 place-items-center rounded-full bg-muted text-foreground transition-colors hover:bg-muted/80"
+            className="press group grid size-11 shrink-0 place-items-center rounded-full bg-muted text-foreground transition-colors hover:bg-muted/80"
             aria-label="Settings"
           >
             <Settings className="size-4.5 transition-transform duration-300 group-hover:rotate-45" />
@@ -273,7 +262,7 @@ export function SiteFooter() {
     <footer className="mt-10 border-t border-border/60 pb-4 pt-5 lg:mt-16 lg:pb-8 lg:pt-7">
       <div className="flex flex-col items-center justify-center gap-2 text-center">
         <p className="text-[11px] font-medium tracking-[0.01em] text-muted-foreground/80">
-          © 2026 MarketMitra. All rights reserved.
+          © 2026 AgriVista. All rights reserved.
         </p>
       </div>
     </footer>

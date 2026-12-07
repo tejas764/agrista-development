@@ -1,5 +1,5 @@
 /**
- * Mitra Link — shared, client-safe types and catalogues.
+ * AgriVista Link — shared, client-safe types and catalogues.
  * No data is invented here: only category/type vocabularies and pure helpers.
  */
 
@@ -82,7 +82,7 @@ export const PRICING_MODELS: PricingModel[] = [
   "negotiable",
 ];
 
-/** Resource kinds Mitra Link refuses to coordinate. */
+/** Resource kinds AgriVista Link refuses to coordinate. */
 const BLOCKED_TERMS = [
   "pesticide",
   "insecticide",

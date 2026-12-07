@@ -13,9 +13,9 @@ import type { Lang } from "@/lib/crops";
 const copy = {
   title: { en: "Mobile number", mr: "मोबाइल नंबर", hi: "मोबाइल नंबर" },
   hint: {
-    en: "Verify your number so other farmers can reach you on Mitra Link.",
-    mr: "मित्र लिंकवर इतर शेतकरी संपर्क करू शकतील म्हणून नंबर पडताळा.",
-    hi: "मित्र लिंक पर दूसरे किसान संपर्क कर सकें, इसलिए नंबर सत्यापित करें.",
+    en: "Verify your number so other farmers can reach you on AgriVista Link.",
+    mr: "AgriVista Linkवर इतर शेतकरी संपर्क करू शकतील म्हणून नंबर पडताळा.",
+    hi: "AgriVista Link पर दूसरे किसान संपर्क कर सकें, इसलिए नंबर सत्यापित करें.",
   },
   verified: { en: "Verified", mr: "पडताळलेले", hi: "सत्यापित" },
   verifiedPhone: { en: "Verified phone", mr: "पडताळलेला नंबर", hi: "सत्यापित नंबर" },

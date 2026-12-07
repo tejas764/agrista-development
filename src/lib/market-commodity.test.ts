@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { crops } from "./crops.ts";
 import {
+  cropForCommodity,
   marketCommodityMatches,
   marketCommodityVariants,
   normalizeMarketCommodity,
@@ -41,4 +42,12 @@ test("unknown commodities retain exact-match behavior", () => {
   assert.deepEqual(marketCommodityVariants("Unlisted Crop"), ["Unlisted Crop"]);
   assert.equal(marketCommodityMatches("Unlisted Crop", "unlisted-crop"), true);
   assert.equal(marketCommodityMatches("Unlisted Crop", "Another Crop"), false);
+});
+
+test("localized source names distinguish crops and reject unlisted names", () => {
+  assert.equal(marketCommodityMatches("Wheat", "गहू"), true);
+  assert.equal(marketCommodityMatches("गहू", "गेहूं"), true);
+  assert.equal(marketCommodityMatches("गहू", "ज्वारी"), false);
+  assert.equal(cropForCommodity("अन्य फसल"), undefined);
+  assert.equal(cropForCommodity("---"), undefined);
 });

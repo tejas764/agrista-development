@@ -1,13 +1,13 @@
 {
-  "name": "MarketMitra — mandi prices & farm weather",
-  "short_name": "MarketMitra",
+  "name": "AgriVista — mandi prices & farm weather",
+  "short_name": "AgriVista",
   "description": "Live APMC mandi prices, net profit comparison and farm weather for Indian farmers.",
   "start_url": "/home",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#07130d",
-  "theme_color": "#0b2e20",
+  "background_color": "#35251d",
+  "theme_color": "#3c281e",
   "lang": "en",
   "categories": ["agriculture", "business", "productivity"],
   "icons": [

@@ -76,7 +76,7 @@ export function MaintenanceNotice({ flag }: { flag: FeatureFlag }) {
         )}
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {flag.maintenance_message?.trim() ||
-            "We are improving this section right now. Everything else in MarketMitra keeps working — please check back a little later."}
+            "We are improving this section right now. Everything else in AgriVista keeps working — please check back a little later."}
         </p>
       </div>
     </div>

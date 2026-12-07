@@ -1,6 +1,6 @@
-# Agrista Development
+# AgriVista Development
 
-MarketMitra helps farmers compare mandi prices, estimate transport costs, and plan around local weather. It brings market data and government schemes into one interface in English, Marathi, and Hindi.
+AgriVista helps farmers compare mandi prices, estimate transport costs, and plan around local weather. It brings market data and government schemes into one interface in English, Marathi, and Hindi.
 
 ## What you can use
 
@@ -9,7 +9,13 @@ MarketMitra helps farmers compare mandi prices, estimate transport costs, and pl
 - **Government schemes** Browse agricultural programs and open their official portals.
 - **Local preferences** Save crops, location, language, and accessibility preferences in the browser.
 
-This development build opens in guest mode. Sign-in and password recovery are paused along with profiles, notifications, Mitra AI, crop diagnosis, resource sharing, and the admin console. Guest preferences stay on the device.
+This development build opens in guest mode. Sign-in and password recovery are paused along with profiles, notifications, AgriVista AI, crop diagnosis, resource sharing, and the admin console. Guest preferences stay on the device.
+
+## Brand and crop imagery
+
+The [AgriVista mark](public/agrivista-mark.svg) follows the field-and-sun artwork in the [AgriVista brand component](https://github.com/tejas764/AgriVista/blob/main/apps/web/src/components/brand-mark.tsx). The web, install and Android icons use the same artwork.
+
+The built-in image generator produced the [paddy field](public/paddy-field-1200.webp) and [18 crop illustrations](public/crops/). The field prompt called for ripening, branching rice panicles in an Indian paddy at sunrise. The catalogue prompts called for isolated harvest specimens on warm ivory, grouped into produce, grains, and pulses or oilseeds, with a separate green chilli image. Each WebP uses its catalogue crop ID.
 
 ## Run locally
 
@@ -20,7 +26,7 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 3000
 ```
 
-Open `http://127.0.0.1:3000`. Use **Get Started** to open the dashboard. Guest mode starts without Supabase credentials.
+Open `http://127.0.0.1:3000`. Use **Open dashboard** to open the dashboard. Guest mode starts without Supabase credentials.
 
 ## Configure data sources
 

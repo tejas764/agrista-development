@@ -1,10 +1,15 @@
 import { crops, findCrop } from "./crops.ts";
 
-const normalizeName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+const normalizeName = (name: string) =>
+  name
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 
 export function cropForCommodity(commodity: string) {
   if (!commodity) return undefined;
   const normalized = normalizeName(commodity);
+  if (!normalized) return undefined;
   const byFind = findCrop(commodity);
   if (byFind) return byFind;
   return crops.find(
@@ -36,7 +41,7 @@ export function marketCommodityVariants(commodity: string): string[] {
 
 /** Matches only the same catalog commodity, including its explicit aliases. */
 export function marketCommodityMatches(left: string, right: string): boolean {
-  const rightName = normalizeName(right);
+  const rightName = normalizeName(cropForCommodity(right)?.commodity ?? right);
   return marketCommodityVariants(left).some((candidate) => normalizeName(candidate) === rightName);
 }
 

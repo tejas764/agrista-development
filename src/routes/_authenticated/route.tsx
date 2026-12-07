@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 
-import { MitraAILauncher } from "@/components/mitra-ai-launcher";
+import { AgriVistaAILauncher } from "@/components/agrivista-ai-launcher";
 import { SideNav, BottomNav, ShellContext } from "@/components/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { LOGIN_ENABLED } from "@/lib/access";
@@ -59,7 +59,7 @@ function AuthenticatedLayout() {
         <div aria-hidden="true" className="bottom-nav-scroll-glass" />
         <BottomNav />
       </div>
-      {LOGIN_ENABLED && <MitraAILauncher />}
+      {LOGIN_ENABLED && <AgriVistaAILauncher />}
     </ShellContext.Provider>
   );
 }

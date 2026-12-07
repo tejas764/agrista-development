@@ -1,0 +1,729 @@
+html[data-theme="harvest"] {
+  --background: #faf7ef;
+  --foreground: #35251d;
+  --card: #fffdf8;
+  --card-foreground: #35251d;
+  --popover: #fffdf8;
+  --popover-foreground: #35251d;
+  --primary: #485b33;
+  --primary-foreground: #fffcf4;
+  --primary-glow: #64794a;
+  --muted: #f1ebdf;
+  --muted-foreground: #655d50;
+  --accent: #ece6d5;
+  --border: #dfd6c7;
+  --input: #dfd6c7;
+  --ring: #805737;
+  --ink: #3c281e;
+}
+html[data-theme="harvest"] .app-canvas {
+  background-color: var(--background);
+}
+/* AgriVista's field mark uses earth, parchment and the green of a growing crop. */
+.vista-landing {
+  --paper: #faf7ef;
+  --surface: #fffcf6;
+  --soil: #39291f;
+  --leaf: #53623a;
+  --quiet: #655d50;
+  --line: #dbd2c2;
+  min-height: 100svh;
+  color: var(--soil);
+  background: var(--paper);
+}
+.dark .vista-landing {
+  --paper: #17231c;
+  --surface: #203026;
+  --soil: #fbf4e7;
+  --leaf: #bed09e;
+  --quiet: #c3cabe;
+  --line: #405244;
+}
+.vista-wrap {
+  width: min(77rem, calc(100% - clamp(2rem, 9vw, 8rem)));
+  margin-inline: auto;
+}
+.vista-mast {
+  border-bottom: 1px solid var(--line);
+}
+.vista-mast-inner,
+.vista-links,
+.vista-actions,
+.vista-section-head,
+.vista-footer,
+.vista-footer nav {
+  display: flex;
+  align-items: center;
+}
+.vista-mast-inner {
+  min-height: 5rem;
+  gap: 2.5rem;
+}
+.vista-mast .font-display {
+  font-size: 1.45rem;
+  letter-spacing: -0.06em;
+}
+.vista-links {
+  gap: 2rem;
+  margin-left: auto;
+}
+.vista-links a,
+.vista-footer a {
+  padding-block: 0.75rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.vista-links a:hover,
+.vista-footer a:hover {
+  color: var(--soil);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.vista-language {
+  display: inline-grid;
+  grid-template-columns: 1rem 1fr 0.85rem;
+  align-items: center;
+  position: relative;
+  gap: 0.4rem;
+  padding-inline: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  font-weight: 650;
+  color: var(--soil);
+}
+.vista-language select {
+  grid-area: 1 / 1 / 2 / 4;
+  height: 2.75rem;
+  min-width: 6.1rem;
+  padding-inline: 1.55rem 1.1rem;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.vista-language option {
+  color: var(--soil);
+  background: var(--paper);
+}
+.vista-language svg {
+  grid-row: 1;
+  pointer-events: none;
+}
+.vista-language svg:first-child {
+  grid-column: 1;
+}
+.vista-language svg:last-child {
+  grid-column: 3;
+}
+.vista-hero {
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 6rem);
+  padding-block: clamp(2.4rem, 5.2vw, 5.75rem);
+}
+.vista-hero-copy {
+  min-width: 0;
+}
+.vista-hero h1,
+.vista-section-head h2 {
+  font-family: "DM Serif Text", Georgia, "Nirmala UI", serif;
+  font-weight: 400;
+  color: var(--soil);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.vista-hero h1 {
+  font-size: clamp(3rem, 5.8vw, 5.65rem);
+  line-height: 1.04;
+}
+.vista-hero h1 em {
+  display: block;
+  color: var(--leaf);
+  font-weight: inherit;
+}
+.vista-hero-copy > p {
+  max-width: 33rem;
+  margin-top: 1.4rem;
+  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+  line-height: 1.7;
+  color: var(--quiet);
+}
+.vista-actions {
+  gap: 0.85rem 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.85rem;
+}
+.vista-primary,
+.vista-secondary,
+.vista-text-link,
+.vista-field a,
+.crop-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.vista-primary,
+.dashboard-compare {
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #3c281e;
+  color: #fff9ee;
+}
+.vista-primary:hover,
+.dashboard-compare:hover {
+  background: #543926;
+}
+.vista-secondary,
+.vista-text-link {
+  color: var(--soil);
+}
+.vista-field {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.46;
+  overflow: hidden;
+  border-radius: 1.3rem;
+  background: #a89b5d;
+}
+.vista-field > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vista-field figcaption {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+}
+.vista-field a {
+  padding: 0.35rem 0.95rem;
+  min-height: 2.75rem;
+  border-radius: 2rem;
+  background: #fff9ee;
+  color: #39291f;
+  box-shadow: 0 2px 10px #35251d25;
+}
+.vista-explore {
+  padding: clamp(1.5rem, 3vw, 2.6rem) 0 clamp(2.2rem, 5vw, 4.5rem);
+  border-top: 1px solid var(--line);
+}
+.vista-section-head {
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.vista-section-head h2 {
+  font-size: clamp(1.9rem, 2.9vw, 2.9rem);
+  line-height: 1.15;
+}
+.vista-featured {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.6vw, 1.35rem);
+}
+.vista-crop-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.vista-crop-art,
+.crop-choice .crop-photo {
+  background: #fbf1e0;
+}
+.vista-crop-art {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  height: clamp(7rem, 10.4vw, 10rem);
+}
+.vista-crop-art .crop-photo {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  mask-image: linear-gradient(90deg, transparent, black 7% 93%, transparent);
+}
+.crop-photo {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.vista-crop-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.9rem 1.05rem;
+}
+.vista-crop-label p,
+.crop-lot header p {
+  font-size: 0.75rem;
+  color: var(--quiet, var(--muted-foreground));
+  font-weight: 550;
+}
+.vista-crop-label h3 {
+  margin-top: 0.12rem;
+  font-size: 1.05rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.vista-crop-label > svg {
+  color: var(--leaf);
+}
+.vista-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  border-top: 1px solid var(--line);
+  padding-block: 1rem;
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+.vista-footer nav {
+  gap: 1rem;
+}
+.vista-footer a {
+  font-size: 0.8rem;
+}
+.vista-landing :focus-visible,
+.crop-workspace :focus-visible,
+.dashboard-intro :focus-visible {
+  outline: 3px solid #97703b;
+  outline-offset: 3px;
+}
+html:is([lang="hi"], [lang="mr"]) .vista-hero h1,
+html:is([lang="hi"], [lang="mr"]) .vista-section-head h2 {
+  line-height: 1.32;
+  letter-spacing: normal;
+}
+.dark .vista-primary,
+.dark .dashboard-compare {
+  background: #f3e7d2;
+  color: #39291f;
+}
+
+.dashboard-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  padding: clamp(1rem, 2.5vw, 1.8rem);
+  border-radius: 1rem;
+  border: 1px solid #d9cfba;
+  background: #f5eedf;
+  color: #39291f;
+}
+.dashboard-brand,
+.dashboard-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.dashboard-brand {
+  font-weight: 750;
+  font-size: 0.9rem;
+}
+.dashboard-intro h1 {
+  margin-block: 0.5rem 0.25rem;
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+  font-weight: 750;
+}
+.dashboard-where {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.83rem;
+  color: #5c5144;
+}
+.dashboard-where a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.dashboard-compare {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.dark .dashboard-intro {
+  background: #203026;
+  color: #fbf4e7;
+  border-color: #405244;
+}
+.dark .dashboard-where {
+  color: #c3cabe;
+}
+
+.crop-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2.3vw, 2rem);
+  padding: 1.25rem 0;
+}
+.crop-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+.crop-heading h2,
+.crop-lot h2 {
+  font-weight: 750;
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+}
+.crop-jump {
+  display: none;
+  color: var(--primary);
+}
+.crop-search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  color: var(--muted-foreground);
+  background: var(--card);
+}
+.crop-search:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.crop-search input {
+  width: 100%;
+  padding-block: 0.65rem;
+  font: inherit;
+  color: var(--foreground);
+}
+.crop-search input:focus-visible {
+  outline: none;
+}
+.crop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+.crop-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  color: var(--foreground);
+  background: var(--card);
+}
+.crop-choice[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.crop-choice .crop-photo {
+  height: clamp(4.8rem, 8vw, 7rem);
+  width: 100%;
+  object-fit: contain;
+}
+.crop-choice > span:last-child {
+  padding: 0.5rem 0.3rem;
+  font-weight: 650;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.crop-check {
+  position: absolute;
+  inset: 0.4rem 0.4rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.crop-empty {
+  padding: 2rem 0.75rem;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.crop-empty button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+.crop-summary {
+  display: grid;
+  gap: 0.8rem;
+  scroll-margin-top: 5rem;
+}
+.crop-lot,
+.crop-comparison {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  padding: 1rem;
+}
+.crop-lot header,
+.crop-quantity,
+.crop-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.crop-lot header {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.crop-quantity {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.crop-quantity small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.crop-stepper {
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  gap: 0;
+}
+.crop-stepper button {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+.crop-stepper input {
+  width: 3rem;
+  height: 2.75rem;
+  appearance: textfield;
+  text-align: center;
+  font: inherit;
+}
+.crop-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.crop-stepper button:disabled {
+  opacity: 0.45;
+}
+.crop-hint {
+  margin-top: 0.6rem;
+  color: var(--destructive);
+  font-size: 0.85rem;
+}
+.crop-comparison > p,
+.crop-estimate p {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+.crop-comparison > button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  width: 100%;
+  min-height: 2.9rem;
+  border-radius: 0.7rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+}
+.crop-comparison > button:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.crop-estimate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+.crop-estimate span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.crop-estimate strong {
+  font-size: 1.2rem;
+}
+.crop-estimate p {
+  grid-column: 1 / -1;
+}
+@media (min-width: 760px) and (min-height: 760px) {
+  .crop-summary {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+@media (max-width: 759px) {
+  .vista-mast-inner {
+    min-height: 4rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    padding-top: 0.55rem;
+  }
+  .vista-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .vista-links a {
+    padding-block: 0.7rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  .vista-language {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .vista-language {
+    margin-left: auto;
+  }
+  .vista-hero {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+    padding-block: 2.2rem 1.6rem;
+  }
+  .vista-hero h1 {
+    font-size: clamp(2.65rem, 8.5vw, 4rem);
+  }
+  .vista-hero-copy > p {
+    margin-top: 0.85rem;
+  }
+  .vista-actions {
+    margin-top: 1rem;
+    gap: 0.4rem 0.9rem;
+  }
+  .vista-field {
+    aspect-ratio: 1.85;
+  }
+  .vista-featured {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vista-crop-art {
+    height: 6.6rem;
+  }
+  .vista-crop-label {
+    padding: 0.65rem 0.75rem;
+  }
+  .vista-footer {
+    padding-bottom: 1.5rem;
+  }
+  .crop-workspace {
+    grid-template-columns: 1fr;
+  }
+  .crop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .crop-jump {
+    display: inline-flex;
+  }
+}
+@media (max-width: 374px) {
+  .vista-actions {
+    gap: 0.25rem 0.9rem;
+  }
+  .vista-primary,
+  .vista-secondary {
+    font-size: 0.8rem;
+  }
+  .vista-crop-label > svg {
+    display: none;
+  }
+  .crop-grid {
+    gap: 0.5rem;
+  }
+}
+@keyframes vista-arrive {
+  from {
+    opacity: 0.1;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes vista-select {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"])
+    :is(.vista-hero-copy, .vista-field, .vista-explore, .dashboard-intro) {
+    animation: vista-arrive 420ms ease-out backwards;
+  }
+  html:not([data-motion="reduced"]) .vista-field {
+    animation-delay: 65ms;
+  }
+  html:not([data-motion="reduced"]) .vista-explore {
+    animation-delay: 100ms;
+  }
+  html:not([data-motion="reduced"]) .crop-check {
+    animation: vista-select 160ms ease-out;
+  }
+  html:not([data-motion="reduced"])
+    :is(
+      .vista-crop-art img,
+      .vista-secondary svg,
+      .vista-primary svg,
+      .vista-crop-card,
+      .crop-choice
+    ) {
+    transition:
+      transform 180ms ease-out,
+      border-color 180ms ease-out;
+  }
+  @media (hover: hover) {
+    html:not([data-motion="reduced"]) .vista-crop-card:hover img {
+      transform: scale(1.045);
+    }
+    html:not([data-motion="reduced"]) :is(.vista-crop-card, .crop-choice):hover {
+      transform: translateY(-2px);
+    }
+    html:not([data-motion="reduced"]) :is(.vista-primary, .vista-secondary):hover svg {
+      transform: translateX(3px);
+    }
+  }
+}
+html[data-contrast="high"] .vista-landing {
+  --quiet: var(--soil);
+  --line: var(--soil);
+}

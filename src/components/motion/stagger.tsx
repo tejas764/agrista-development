@@ -14,7 +14,7 @@ interface StaggerProps {
 }
 
 /**
- * Market Mitra stagger system.
+ * AgriVista stagger system.
  *
  * The goal is progressive movement rather than
  * every element appearing at exactly the same time.

@@ -1,11 +1,5 @@
 export type Lang = "en" | "mr" | "hi";
 
-export type DefaultCropPrice = {
-  minPrice: number;
-  modalPrice: number;
-  maxPrice: number;
-};
-
 /**
  * Crop catalogue. `commodity` matches the commodity name used by the
  * Government of India Agmarknet dataset, so it can be sent straight to the API.
@@ -16,8 +10,7 @@ export type Crop = {
   commodityAliases?: string[];
   name: Record<Lang, string>;
   unit: string;
-  emoji: string;
-  defaultPrice: DefaultCropPrice;
+  group: "grain" | "vegetable" | "fruit" | "pulse" | "oilseed" | "fibre" | "sugarCrop" | "spice";
 };
 
 export const crops: Crop[] = [
@@ -27,8 +20,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Onion", "Pyaj", "Kanda"],
     name: { en: "Onion", mr: "कांदा", hi: "प्याज" },
     unit: "quintal",
-    emoji: "🧅",
-    defaultPrice: { minPrice: 1500, modalPrice: 2400, maxPrice: 3200 },
+    group: "vegetable",
   },
   {
     id: "tomato",
@@ -36,8 +28,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Tomato", "Tamatar"],
     name: { en: "Tomato", mr: "टोमॅटो", hi: "टमाटर" },
     unit: "quintal",
-    emoji: "🍅",
-    defaultPrice: { minPrice: 1200, modalPrice: 1900, maxPrice: 2600 },
+    group: "vegetable",
   },
   {
     id: "potato",
@@ -45,8 +36,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Potato", "Aloo", "Batata"],
     name: { en: "Potato", mr: "बटाटा", hi: "आलू" },
     unit: "quintal",
-    emoji: "🥔",
-    defaultPrice: { minPrice: 1000, modalPrice: 1450, maxPrice: 1950 },
+    group: "vegetable",
   },
   {
     id: "wheat",
@@ -54,8 +44,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Wheat", "Gehun", "Gehu"],
     name: { en: "Wheat", mr: "गहू", hi: "गेहूं" },
     unit: "quintal",
-    emoji: "🌾",
-    defaultPrice: { minPrice: 2275, modalPrice: 2425, maxPrice: 2600 },
+    group: "grain",
   },
   {
     id: "paddy",
@@ -63,8 +52,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Paddy", "Dhan", "Paddy Dhan Common", "Rice", "Paddy(Dhan)"],
     name: { en: "Paddy", mr: "भात", hi: "धान" },
     unit: "quintal",
-    emoji: "🌾",
-    defaultPrice: { minPrice: 2183, modalPrice: 2320, maxPrice: 2550 },
+    group: "grain",
   },
   {
     id: "cotton",
@@ -72,8 +60,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Cotton", "Kapas", "Cotton (Unhulled)"],
     name: { en: "Cotton", mr: "कापूस", hi: "कपास" },
     unit: "quintal",
-    emoji: "☁️",
-    defaultPrice: { minPrice: 6900, modalPrice: 7521, maxPrice: 8100 },
+    group: "fibre",
   },
   {
     id: "soyabean",
@@ -81,8 +68,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Soybean", "Soya Bean", "Soyabean"],
     name: { en: "Soybean", mr: "सोयाबीन", hi: "सोयाबीन" },
     unit: "quintal",
-    emoji: "🫘",
-    defaultPrice: { minPrice: 4300, modalPrice: 4892, maxPrice: 5350 },
+    group: "oilseed",
   },
   {
     id: "maize",
@@ -90,8 +76,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Maize", "Makka", "Corn"],
     name: { en: "Maize", mr: "मका", hi: "मक्का" },
     unit: "quintal",
-    emoji: "🌽",
-    defaultPrice: { minPrice: 1950, modalPrice: 2225, maxPrice: 2500 },
+    group: "grain",
   },
   {
     id: "bajra",
@@ -99,8 +84,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Bajra", "Pearl Millet", "Cumbu", "Bajri"],
     name: { en: "Bajra", mr: "बाजरी", hi: "बाजरा" },
     unit: "quintal",
-    emoji: "🌾",
-    defaultPrice: { minPrice: 2250, modalPrice: 2625, maxPrice: 2900 },
+    group: "grain",
   },
   {
     id: "jowar",
@@ -108,8 +92,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Jowar", "Sorghum", "Jowari"],
     name: { en: "Jowar", mr: "ज्वारी", hi: "ज्वार" },
     unit: "quintal",
-    emoji: "🌾",
-    defaultPrice: { minPrice: 2950, modalPrice: 3371, maxPrice: 3650 },
+    group: "grain",
   },
   {
     id: "tur",
@@ -117,8 +100,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Arhar", "Tur", "Red Gram", "Pigeon Pea", "Arhar (Tur)"],
     name: { en: "Tur / Arhar", mr: "तूर", hi: "अरहर" },
     unit: "quintal",
-    emoji: "🫛",
-    defaultPrice: { minPrice: 6800, modalPrice: 7550, maxPrice: 8400 },
+    group: "pulse",
   },
   {
     id: "gram",
@@ -126,8 +108,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Bengal Gram", "Gram", "Chickpea", "Chana", "Gram Raw(Whole)"],
     name: { en: "Gram", mr: "हरभरा", hi: "चना" },
     unit: "quintal",
-    emoji: "🫘",
-    defaultPrice: { minPrice: 5150, modalPrice: 5650, maxPrice: 6150 },
+    group: "pulse",
   },
   {
     id: "groundnut",
@@ -135,8 +116,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Groundnut", "Peanut", "Ground Nut", "Moongfali"],
     name: { en: "Groundnut", mr: "भुईमूग", hi: "मूंगफली" },
     unit: "quintal",
-    emoji: "🥜",
-    defaultPrice: { minPrice: 6100, modalPrice: 6783, maxPrice: 7400 },
+    group: "oilseed",
   },
   {
     id: "sugarcane",
@@ -144,8 +124,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Sugarcane", "Sugar Cane", "Ganna"],
     name: { en: "Sugarcane", mr: "ऊस", hi: "गन्ना" },
     unit: "quintal",
-    emoji: "🎍",
-    defaultPrice: { minPrice: 315, modalPrice: 350, maxPrice: 385 },
+    group: "sugarCrop",
   },
   {
     id: "grapes",
@@ -153,8 +132,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Grapes", "Grape", "Angoor"],
     name: { en: "Grapes", mr: "द्राक्षे", hi: "अंगूर" },
     unit: "quintal",
-    emoji: "🍇",
-    defaultPrice: { minPrice: 4200, modalPrice: 5800, maxPrice: 7800 },
+    group: "fruit",
   },
   {
     id: "banana",
@@ -162,8 +140,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Banana", "Kela", "Banana - Ripe", "Banana - Green"],
     name: { en: "Banana", mr: "केळी", hi: "केला" },
     unit: "quintal",
-    emoji: "🍌",
-    defaultPrice: { minPrice: 1250, modalPrice: 1750, maxPrice: 2350 },
+    group: "fruit",
   },
   {
     id: "chilli",
@@ -171,8 +148,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Green Chilly", "Chilli Green", "Chili Green", "Chillies(Green)", "Chilli"],
     name: { en: "Green Chilli", mr: "हिरवी मिरची", hi: "हरी मिर्च" },
     unit: "quintal",
-    emoji: "🌶️",
-    defaultPrice: { minPrice: 2800, modalPrice: 3800, maxPrice: 5200 },
+    group: "vegetable",
   },
   {
     id: "turmeric",
@@ -180,8 +156,7 @@ export const crops: Crop[] = [
     commodityAliases: ["Turmeric", "Haldi", "Turmeric (raw)"],
     name: { en: "Turmeric", mr: "हळद", hi: "हल्दी" },
     unit: "quintal",
-    emoji: "🟡",
-    defaultPrice: { minPrice: 11500, modalPrice: 13500, maxPrice: 16000 },
+    group: "spice",
   },
 ];
 
@@ -198,15 +173,13 @@ export const findCrop = (idOrCommodity: string) => {
   );
 };
 
-export const UNLISTED_CROP_DEFAULT_PRICE: DefaultCropPrice = {
-  minPrice: 2000,
-  modalPrice: 2500,
-  maxPrice: 3200,
-};
-
-export function getDefaultCropPrice(idOrCommodity: string): DefaultCropPrice {
-  const crop = findCrop(idOrCommodity);
-  return crop?.defaultPrice ?? UNLISTED_CROP_DEFAULT_PRICE;
+export function searchCrops(search: string): Crop[] {
+  const query = search.normalize("NFKC").trim().toLowerCase();
+  return crops.filter((crop) =>
+    [crop.commodity, ...Object.values(crop.name), ...(crop.commodityAliases ?? [])].some((name) =>
+      name.normalize("NFKC").toLowerCase().includes(query),
+    ),
+  );
 }
 
 export const INDIAN_STATES = [

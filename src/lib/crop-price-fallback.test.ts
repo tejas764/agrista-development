@@ -1,30 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { crops, getDefaultCropPrice, UNLISTED_CROP_DEFAULT_PRICE } from "./crops";
+import { crops, searchCrops } from "./crops";
 import { cropForCommodity, marketCommodityVariants } from "./market-commodity";
 import { aggregateMarketPrices } from "./market-providers.server";
 import { inr } from "./format";
 
-test("every catalog crop has a valid default price structure", () => {
-  assert.equal(crops.length, 18);
-  for (const crop of crops) {
-    assert.ok(crop.defaultPrice, `Missing defaultPrice for ${crop.id}`);
-    assert.ok(crop.defaultPrice.minPrice > 0, `minPrice <= 0 for ${crop.id}`);
-    assert.ok(crop.defaultPrice.modalPrice >= crop.defaultPrice.minPrice, `modalPrice < minPrice for ${crop.id}`);
-    assert.ok(crop.defaultPrice.maxPrice >= crop.defaultPrice.modalPrice, `maxPrice < modalPrice for ${crop.id}`);
+test("crop search finds localized names and source aliases", () => {
+  for (const name of ["cotton", "कापूस", "कपास", "Kapas"]) {
+    assert.equal(searchCrops(name)[0]?.id, "cotton");
   }
+  assert.deepEqual(searchCrops("unknown commodity"), []);
+  assert.equal(searchCrops("").length, crops.length);
 });
 
-test("getDefaultCropPrice returns crop-specific price or unlisted fallback", () => {
-  const onionPrice = getDefaultCropPrice("onion");
-  assert.equal(onionPrice.modalPrice, 2400);
-
-  const bajraPrice = getDefaultCropPrice("Bajra(Pearl Millet/Cumbu)");
-  assert.equal(bajraPrice.modalPrice, 2625);
-
-  const unlistedPrice = getDefaultCropPrice("Dragonfruit");
-  assert.deepEqual(unlistedPrice, UNLISTED_CROP_DEFAULT_PRICE);
+test("catalogue entries do not advertise a price before a source reports it", () => {
+  for (const crop of crops) assert.equal("defaultPrice" in crop, false);
 });
 
 test("cropForCommodity finds crop by id, commodity, aliases, or multilingual names", () => {

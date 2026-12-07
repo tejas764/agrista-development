@@ -4,7 +4,7 @@ import { Download, Smartphone } from "lucide-react";
 import { useAndroidRelease } from "@/lib/android-release";
 import { shouldShowAndroidAppDownload } from "@/lib/android-app-download-policy";
 
-type NativeAndroidWindow = Window & { MarketMitraAndroidNotifications?: object };
+type NativeAndroidWindow = Window & { AgriVistaAndroidNotifications?: object };
 
 export function AndroidAppDownload({ compact = false }: { compact?: boolean }) {
   const release = useAndroidRelease();
@@ -17,7 +17,7 @@ export function AndroidAppDownload({ compact = false }: { compact?: boolean }) {
       setShowPrompt(
         shouldShowAndroidAppDownload({
           isMobileViewport: media.matches,
-          hasNativeBridge: Boolean((window as NativeAndroidWindow).MarketMitraAndroidNotifications),
+          hasNativeBridge: Boolean((window as NativeAndroidWindow).AgriVistaAndroidNotifications),
           referrer: document.referrer,
         }),
       );
@@ -31,7 +31,7 @@ export function AndroidAppDownload({ compact = false }: { compact?: boolean }) {
 
   return (
     <section
-      aria-label="Download the official MarketMitra Android app"
+      aria-label="Download the official AgriVista Android app"
       className={compact ? "block" : "block md:hidden"}
     >
       <div className="overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/[0.09] via-card to-primary/[0.03] shadow-sm">
@@ -44,7 +44,7 @@ export function AndroidAppDownload({ compact = false }: { compact?: boolean }) {
               Official Android app
             </p>
             <h2 className="mt-1 font-display text-base font-black text-foreground">
-              Get the MarketMitra App
+              Get the AgriVista App
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Android app · Version {release.versionName}
@@ -54,7 +54,7 @@ export function AndroidAppDownload({ compact = false }: { compact?: boolean }) {
         <div className="border-t border-primary/10 px-4 py-3">
           <a
             href={release.download}
-            download="marketmitra-android.apk"
+            download="agrivista-android.apk"
             onClick={() => setStarted(true)}
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground press"
           >

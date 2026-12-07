@@ -3,7 +3,7 @@ import { formatIstDate } from "@/lib/format";
 
 /**
  * One clean update line. The price date always comes from the official
- * record's reporting date — MarketMitra's own fetch time is never shown as the
+ * record's reporting date — AgriVista's own fetch time is never shown as the
  * price date. Provider/source names are intentionally not shown to farmers.
  */
 export function SourceNote({

@@ -25,22 +25,22 @@ if (file('google-services.json').exists()) {
     apply plugin: 'com.google.gms.google-services'
 }
 
-def webHost = providers.gradleProperty('marketMitraHost').getOrElse('marketmitra.example')
+def webHost = providers.gradleProperty('agriVistaHost').getOrElse('agrivista.example')
 def webOrigin = "https://${webHost}"
 
 def twaManifest = [
-    applicationId: 'app.marketmitra.android',
+    applicationId: 'app.agrivista.android',
     hostName: webHost, // The domain being opened in the TWA.
     launchUrl: '/home', // The start path for the TWA. Must be relative to the domain.
-    name: 'MarketMitra', // The application name.
-    launcherName: 'MarketMitra', // The name shown on the Android Launcher.
-    themeColor: '#0B2E20', // The color used for the status bar.
-    themeColorDark: '#0B2E20', // The color used for the dark status bar.
-    navigationColor: '#0B2E20', // The color used for the navigation bar.
-    navigationColorDark: '#07130D', // The color used for the dark navbar.
-    navigationDividerColor: '#0B2E20', // The navbar divider color.
-    navigationDividerColorDark: '#07130D', // The dark navbar divider color.
-    backgroundColor: '#07130D', // The color used for the splash screen background.
+    name: 'AgriVista', // The application name.
+    launcherName: 'AgriVista', // The name shown on the Android Launcher.
+    themeColor: '#3C281E', // The color used for the status bar.
+    themeColorDark: '#3C281E', // The color used for the dark status bar.
+    navigationColor: '#3C281E', // The color used for the navigation bar.
+    navigationColorDark: '#35251D', // The color used for the dark navbar.
+    navigationDividerColor: '#3C281E', // The navbar divider color.
+    navigationDividerColorDark: '#35251D', // The dark navbar divider color.
+    backgroundColor: '#35251D', // The color used for the splash screen background.
     enableNotifications: true, // Set to true to enable notification delegation.
     // Every shortcut must include the following fields:
     // - name: String that will show up in the shortcut.
@@ -60,9 +60,9 @@ def twaManifest = [
 
 android {
     compileSdkVersion 36
-    namespace "app.marketmitra.android"
+    namespace "app.agrivista.android"
     defaultConfig {
-        applicationId "app.marketmitra.android"
+        applicationId "app.agrivista.android"
         minSdkVersion 24
         targetSdkVersion 36
         versionCode 2
@@ -160,18 +160,18 @@ android {
     }
     signingConfigs {
         release {
-            if (System.getenv("MARKETMITRA_ANDROID_KEYSTORE")) {
-                storeFile file(System.getenv("MARKETMITRA_ANDROID_KEYSTORE"))
-                storePassword System.getenv("MARKETMITRA_ANDROID_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("MARKETMITRA_ANDROID_KEY_ALIAS")
-                keyPassword System.getenv("MARKETMITRA_ANDROID_KEY_PASSWORD")
+            if (System.getenv("AGRIVISTA_ANDROID_KEYSTORE")) {
+                storeFile file(System.getenv("AGRIVISTA_ANDROID_KEYSTORE"))
+                storePassword System.getenv("AGRIVISTA_ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("AGRIVISTA_ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("AGRIVISTA_ANDROID_KEY_PASSWORD")
             }
         }
     }
     buildTypes {
         release {
             minifyEnabled true
-            if (System.getenv("MARKETMITRA_ANDROID_KEYSTORE")) {
+            if (System.getenv("AGRIVISTA_ANDROID_KEYSTORE")) {
                 signingConfig signingConfigs.release
             }
         }

@@ -1,3 +1,4 @@
+import { CropPhoto } from "@/components/crop-photo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -34,8 +35,8 @@ import { LOGIN_ENABLED } from "@/lib/access";
 import { useSession } from "@/lib/session";
 import { useSettings } from "@/lib/settings";
 import { supabase } from "@/integrations/supabase/client";
-import { MITRA_VOICES } from "@/lib/voices";
-import { useMitraSpeech } from "@/lib/mitra-speech";
+import { AGRIVISTA_VOICES } from "@/lib/voices";
+import { useMitraSpeech } from "@/lib/agrivista-speech";
 import { useTheme } from "@/lib/theme";
 import { langNames, useLang } from "@/lib/i18n";
 import { crops, type Lang } from "@/lib/crops";
@@ -59,9 +60,9 @@ import {
 import { sendUserPriceAlertTest } from "@/lib/notification.functions";
 
 const previewLine: Record<Lang, string> = {
-  en: "Namaste, I am Mitra. I can read your answers aloud like this.",
-  mr: "नमस्ते, मी मित्र. मी तुमची उत्तरे अशी वाचून दाखवू शकतो.",
-  hi: "नमस्ते, मैं मित्र हूँ। मैं आपके उत्तर इस तरह पढ़कर सुना सकता हूँ।",
+  en: "Namaste, I am AgriVista AI. I can read your answers aloud like this.",
+  mr: "नमस्ते, मी AgriVista AI. मी तुमची उत्तरे अशी वाचून दाखवू शकतो.",
+  hi: "नमस्ते, मैं AgriVista AI हूँ। मैं आपके उत्तर इस तरह पढ़कर सुना सकता हूँ।",
 };
 
 const previewCopy = {
@@ -122,7 +123,7 @@ const DEFAULT_ALERTS: AlertPreferences = {
   briefTime: "07:00",
 };
 
-const ALERT_STORAGE_KEY = "marketmitra-alert-preferences";
+const ALERT_STORAGE_KEY = "agrivista-alert-preferences";
 const DAILY_SUMMARY_TIME = "07:00";
 
 function Section({
@@ -234,9 +235,9 @@ export const Route = createFileRoute(
 )({
   head: () =>
     buildPageHead({
-      title: "Settings | MarketMitra",
+      title: "Settings | AgriVista",
       description:
-        "Manage your MarketMitra profile, alerts, farming preferences, accessibility, and account settings.",
+        "Manage your AgriVista profile, alerts, farming preferences, accessibility, and account settings.",
       path: "/settings",
       robots: "noindex, nofollow",
     }),
@@ -324,7 +325,7 @@ function SettingsPage() {
     if (!LOGIN_ENABLED || !isNativeAndroidApp()) return;
     const synchronizeRegistration = async () => {
       const bridgeConnected = isNativeAndroidApp();
-      const native = window.MarketMitraAndroidNotifications;
+      const native = window.AgriVistaAndroidNotifications;
       const tokenAvailable = Boolean(native?.getFcmToken());
       const { data } = await supabase.auth.getSession();
       setRegistrationDiagnostics((current) => ({
@@ -357,8 +358,8 @@ function SettingsPage() {
         setPermission(state);
       }
     };
-    window.addEventListener("marketmitra:fcm-token", tokenListener);
-    window.addEventListener("marketmitra:notification-permission", permissionListener);
+    window.addEventListener("agrivista:fcm-token", tokenListener);
+    window.addEventListener("agrivista:notification-permission", permissionListener);
     const refreshPermission = () => {
       setPermission(getNativeNotificationPermissionStatus());
       if (document.visibilityState === "visible") void syncNativeFcmToken();
@@ -375,8 +376,8 @@ function SettingsPage() {
       void synchronizeRegistration();
     }, 15000);
     return () => {
-      window.removeEventListener("marketmitra:fcm-token", tokenListener);
-      window.removeEventListener("marketmitra:notification-permission", permissionListener);
+      window.removeEventListener("agrivista:fcm-token", tokenListener);
+      window.removeEventListener("agrivista:notification-permission", permissionListener);
       document.removeEventListener("visibilitychange", refreshPermission);
       window.removeEventListener("focus", refreshPermission);
       authListener.subscription.unsubscribe();
@@ -692,12 +693,12 @@ function SettingsPage() {
       }
 
       new Notification(
-        "MarketMitra",
+        "AgriVista",
         {
           body:
-            "Your MarketMitra alerts will appear here when enabled.",
+            "Your AgriVista alerts will appear here when enabled.",
           icon: "/icon-192.png",
-          tag: "marketmitra-preview",
+      tag: "agrivista-preview",
         },
       );
     };
@@ -738,7 +739,7 @@ function SettingsPage() {
   const handleReset = () => {
     if (
       !window.confirm(
-        "Reset MarketMitra settings to their defaults? Your profile data will be kept.",
+        "Reset AgriVista settings to their defaults? Your profile data will be kept.",
       )
     ) {
       return;
@@ -777,7 +778,7 @@ function SettingsPage() {
       ? !fcmRegistered
         ? "Permission enabled, device registration pending"
         : disabledInternalCategories.length === 3
-          ? "Notifications disabled in MarketMitra"
+          ? "Notifications disabled in AgriVista"
           : disabledInternalCategories.length > 0
             ? `Enabled; disabled: ${disabledInternalCategories.join(", ")}`
             : "Notifications enabled"
@@ -809,7 +810,7 @@ function SettingsPage() {
 
           <div className="relative">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-glow">
-              MarketMitra control center
+              AgriVista control center
             </p>
 
             <h1 className="mt-2 font-display text-3xl font-extrabold text-white">
@@ -913,8 +914,8 @@ function SettingsPage() {
           </div>
         </Section>
 
-        {/* MITRA VOICE */}
-        <Section icon={Volume2} title="Mitra voice" requiresLogin>
+        {/* AGRIVISTA VOICE */}
+        <Section icon={Volume2} title="AgriVista AI voice" requiresLogin>
           <div className="space-y-5">
             <div className="space-y-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -922,7 +923,7 @@ function SettingsPage() {
               </Label>
 
               <div className="grid grid-cols-2 gap-2.5">
-                {MITRA_VOICES.map((v) => (
+                {AGRIVISTA_VOICES.map((v) => (
                   <button
                     key={v.id}
                     type="button"
@@ -1006,7 +1007,7 @@ function SettingsPage() {
 
             <Toggle
               label="Expressive delivery"
-              hint="Mitra matches the tone of the answer."
+              hint="AgriVista matches the tone of the answer."
               checked={settings.voice.emotional}
               onChange={(v) =>
                 setVoice({
@@ -1017,7 +1018,7 @@ function SettingsPage() {
 
             <Toggle
               label="Speak answers aloud"
-              hint="Mitra reads every reply automatically."
+              hint="AgriVista AI reads every reply automatically."
               checked={settings.voice.autoPlay}
               onChange={(v) =>
                 setVoice({
@@ -1170,7 +1171,7 @@ function SettingsPage() {
                   </p>
 
                   <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    Allow MarketMitra to notify you about enabled farming alerts.
+                    Allow AgriVista to notify you about enabled farming alerts.
                   </p>
 
                   <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-muted-foreground">
@@ -1277,14 +1278,14 @@ function SettingsPage() {
               </div>
             </div>
 
-            {/* MITRA LINK */}
+            {/* AGRIVISTA LINK */}
             <div className="border-t border-slate-100 pt-4">
               <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-                Mitra Link
+                AgriVista Link
               </p>
 
               <Toggle
-                label="Mitra Link Activity"
+                label="AgriVista Link Activity"
                 hint="Requests, accepted matches and important listing activity."
                 checked={alerts.mitraLink}
                 onChange={(v) => updateAlert("mitraLink", v)}
@@ -1295,7 +1296,7 @@ function SettingsPage() {
             <div className="border-t border-slate-100 pt-4">
               <Toggle
                 label="System Notifications"
-                hint="Important MarketMitra announcements and service updates."
+                hint="Important AgriVista announcements and service updates."
                 checked={settings.notifications.updates}
                 onChange={(v) => void enableAlerts("updates", v)}
               />
@@ -1505,7 +1506,7 @@ function SettingsPage() {
               <Label className="text-sm font-bold">{t("savedCrops")}</Label>
 
               <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                Your saved crops control which prices MarketMitra highlights on the dashboard.
+                Your saved crops control which prices AgriVista highlights on the dashboard.
               </p>
             </div>
 
@@ -1535,7 +1536,7 @@ function SettingsPage() {
                         : "border-slate-200/80 bg-white hover:bg-slate-50 text-foreground"
                     }`}
                   >
-                    <span className="text-base">{c.emoji}</span>
+                    <CropPhoto crop={c} className="size-7 rounded-md" />
 
                     {c.name[lang]}
 
@@ -1572,7 +1573,7 @@ function SettingsPage() {
             {LOGIN_ENABLED && (
               <button
                 onClick={() => {
-                  if (!window.confirm("Sign out of MarketMitra?")) return;
+                  if (!window.confirm("Sign out of AgriVista?")) return;
                   void handleSignOut();
                 }}
                 className="press flex w-full items-center justify-between rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100/60 px-4 py-3 text-sm font-bold text-destructive transition-all shadow-xs"
@@ -1594,7 +1595,7 @@ function SettingsPage() {
               to="/about"
               className="press flex w-full items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-slate-100/80 px-4 py-3 text-sm font-bold transition-all shadow-xs"
             >
-              <span>About MarketMitra</span>
+              <span>About AgriVista</span>
 
               <ChevronRight className="size-4 text-muted-foreground" />
             </Link>

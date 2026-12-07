@@ -23,8 +23,8 @@ import {
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () =>
     buildPageHead({
-      title: "Profile | MarketMitra",
-      description: "Manage your MarketMitra profile and farming location.",
+      title: "Profile | AgriVista",
+      description: "Manage your AgriVista profile and farming location.",
       path: "/profile",
       robots: "noindex, nofollow",
     }),
@@ -125,11 +125,11 @@ function ProfilePage() {
 
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary-glow">
-                    MarketMitra profile
+                    AgriVista profile
                   </p>
 
                   <h1 className="mt-1 truncate font-display text-3xl font-extrabold lg:text-4xl">
-                    {displayName || "Welcome to MarketMitra"}
+                    {displayName || "Welcome to AgriVista"}
                   </h1>
 
                   <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-foreground/65">
@@ -156,8 +156,7 @@ function ProfilePage() {
                   </p>
 
                   <p className="mt-1 text-xs leading-relaxed text-ink-foreground/60">
-                    Add the missing details so MarketMitra can better
-                    understand your area.
+                    Add the missing details so AgriVista can better understand your area.
                   </p>
                 </div>
 

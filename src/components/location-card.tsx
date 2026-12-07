@@ -12,7 +12,7 @@ export function LocationCard({ className = "" }: { className?: string }) {
 
   // Format primary place (city / village / place) and secondary line (district, state)
   const primaryPlace =
-    location?.city || location?.place || location?.district || t("locationNeeded");
+    location?.city || location?.place || location?.district || t("chooseLocation");
   const subPlace =
     location?.district && location?.state
       ? `${location.district}, ${location.state}`
@@ -20,7 +20,7 @@ export function LocationCard({ className = "" }: { className?: string }) {
 
   return (
     <div
-      className={`group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.07),0_2px_4px_-1px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_15px_-3px_rgba(0,0,0,0.08),0_4px_6px_-2px_rgba(0,0,0,0.04)] ${className}`}
+      className={`group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-card p-4 sm:p-5 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.07),0_2px_4px_-1px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_15px_-3px_rgba(0,0,0,0.08),0_4px_6px_-2px_rgba(0,0,0,0.04)] ${className}`}
     >
       <div>
         {/* Top Header Row: Label & Source Badge + Dedicated GPS Refresh Icon */}
@@ -40,9 +40,9 @@ export function LocationCard({ className = "" }: { className?: string }) {
             type="button"
             onClick={() => void detect()}
             disabled={status === "locating"}
-            className="press grid size-8 shrink-0 place-items-center rounded-xl border border-border/70 bg-background text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-muted disabled:opacity-60 shadow-sm"
+            className="press grid size-11 shrink-0 place-items-center rounded-xl border border-border/70 bg-background text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-muted disabled:opacity-60 shadow-sm"
             aria-label={t("useMyLocation")}
-            title="Auto-detect current GPS location"
+            title={t("useMyLocation")}
           >
             {status === "locating" ? (
               <Loader2 className="size-4 animate-spin text-primary" />
@@ -60,7 +60,7 @@ export function LocationCard({ className = "" }: { className?: string }) {
 
           <div className="min-w-0 flex-1">
             <p
-              className="text-base font-black tracking-tight text-foreground line-clamp-1 sm:text-lg"
+              className="text-base font-black tracking-tight text-foreground sm:text-lg"
               title={primaryPlace}
             >
               {primaryPlace}
@@ -73,9 +73,7 @@ export function LocationCard({ className = "" }: { className?: string }) {
                 {subPlace}
               </p>
             ) : !location ? (
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Tap below to choose your state, district and taluka.
-              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("locationHelp")}</p>
             ) : null}
           </div>
         </div>
@@ -92,10 +90,10 @@ export function LocationCard({ className = "" }: { className?: string }) {
           variant="outline"
           size="sm"
           onClick={() => setDialogOpen(true)}
-          className="w-full h-9 rounded-xl text-xs font-bold gap-1.5 border-border bg-background hover:bg-muted hover:border-primary/40 transition-all shadow-sm"
+          className="w-full h-11 rounded-xl text-xs font-bold gap-1.5 border-border bg-background hover:bg-muted hover:border-primary/40 transition-all shadow-sm"
         >
           <MapPin className="size-3.5 text-primary" />
-          <span>{location ? "Change location" : "Enter location"}</span>
+          <span>{location ? t("changeLocation") : t("chooseLocation")}</span>
         </Button>
       </div>
 

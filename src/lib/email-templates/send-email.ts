@@ -63,7 +63,7 @@ export async function sendTemplateEmail(
       body: JSON.stringify({
         sender: {
           email: senderEmail,
-          name: "MarketMitra",
+          name: "AgriVista",
         },
         to: [{ email: recipient }],
         subject,

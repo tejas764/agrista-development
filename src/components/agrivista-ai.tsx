@@ -58,7 +58,7 @@ import { useLocationContext } from "@/lib/location";
 import { latestDiagnosisContext } from "@/lib/diagnose.functions";
 import { resolveLang, useSettings } from "@/lib/settings";
 import { useSpeechRecognition } from "@/lib/voice";
-import { useMitraSpeech } from "@/lib/mitra-speech";
+import { useMitraSpeech } from "@/lib/agrivista-speech";
 import { useAuth } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import {
@@ -72,11 +72,11 @@ import {
   type ChatSessionMeta,
 } from "@/lib/chat-history";
 import { useReducedMotion } from "@/lib/motion";
-import { MitraAiLogo } from "./mitra-ai-logo";
+import { AgriVistaAiLogo } from "./agrivista-ai-logo";
 
-const ORB_STORAGE_KEY = "market-mitra-mitra-orb-v2";
-const PANEL_STORAGE_KEY = "market-mitra-mitra-panel-v2";
-const PANEL_SIZE_STORAGE_KEY = "market-mitra-mitra-panel-size-v1";
+const ORB_STORAGE_KEY = "agrivista-ai-orb-v2";
+const PANEL_STORAGE_KEY = "agrivista-ai-panel-v2";
+const PANEL_SIZE_STORAGE_KEY = "agrivista-ai-panel-size-v1";
 
 const PANEL_DEFAULT_WIDTH = 520;
 const PANEL_DEFAULT_HEIGHT = 700;
@@ -103,9 +103,9 @@ const copy = {
   },
 
   title: {
-    en: "Mitra",
-    mr: "मित्र",
-    hi: "मित्र",
+    en: "AgriVista AI",
+    mr: "AgriVista AI",
+    hi: "AgriVista AI",
   },
 
   subtitle: {
@@ -145,15 +145,15 @@ const copy = {
   },
 
   placeholder: {
-    en: "Ask Mitra anything…",
-    mr: "मित्रला काहीही विचारा…",
-    hi: "मित्र से कुछ भी पूछें…",
+    en: "Ask AgriVista AI anything…",
+    mr: "AgriVista AI ला काहीही विचारा…",
+    hi: "AgriVista AI से कुछ भी पूछें…",
   },
 
   thinking: {
-    en: "Mitra is thinking",
-    mr: "मित्र विचार करत आहे",
-    hi: "मित्र सोच रहा है",
+    en: "AgriVista AI is thinking",
+    mr: "AgriVista AI विचार करत आहे",
+    hi: "AgriVista AI सोच रहा है",
   },
 
   online: {
@@ -163,15 +163,15 @@ const copy = {
   },
 
   open: {
-    en: "Open Mitra",
-    mr: "मित्र उघडा",
-    hi: "मित्र खोलें",
+    en: "Open AgriVista AI",
+    mr: "AgriVista AI उघडा",
+    hi: "AgriVista AI खोलें",
   },
 
   close: {
-    en: "Close Mitra",
-    mr: "मित्र बंद करा",
-    hi: "मित्र बंद करें",
+    en: "Close AgriVista AI",
+    mr: "AgriVista AI बंद करा",
+    hi: "AgriVista AI बंद करें",
   },
 
   error: {
@@ -706,41 +706,8 @@ function clampOrbPosition(position: Position): Position {
   };
 }
 
-function MitraMark({
-  size = "md",
-  className = "",
-}: {
-  size?: "sm" | "md" | "lg";
-  className?: string;
-}) {
-  const sizes = {
-    sm: "size-4",
-    md: "size-5",
-    lg: "size-7",
-  };
 
-  return (
-    <span
-      className={`relative grid ${sizes[size]} shrink-0 place-items-center ${className}`}
-      aria-hidden="true"
-    >
-      {/* Farmer */}
-      <span className="absolute top-[10%] left-1/2 size-[28%] -translate-x-1/2 rounded-full bg-current" />
-
-      <span className="absolute top-[34%] left-1/2 h-[28%] w-[52%] -translate-x-1/2 rounded-[55%_55%_30%_30%] bg-current" />
-
-      {/* Field lines */}
-      <span className="absolute bottom-[13%] left-[12%] h-[10%] w-[76%] rotate-[-5deg] rounded-full border-t-[1.5px] border-current/80" />
-
-      <span className="absolute bottom-[5%] left-[20%] h-[8%] w-[60%] rotate-[4deg] rounded-full border-t-[1.5px] border-current/45" />
-
-      {/* Live effect */}
-      <span className="absolute inset-0 rounded-full bg-current/10 animate-pulse" />
-    </span>
-  );
-}
-
-export function MitraAI({ initialOpen = false }: { initialOpen?: boolean }) {
+export function AgriVistaAI({ initialOpen = false }: { initialOpen?: boolean }) {
   const { lang } = useLang();
   const { location } = useLocationContext();
   const reducedMotion = useReducedMotion();
@@ -773,7 +740,7 @@ export function MitraAI({ initialOpen = false }: { initialOpen?: boolean }) {
     responseRendererPreloadRef.current = true;
     void preloadMessageResponse().catch((cause: unknown) => {
       responseRendererPreloadRef.current = false;
-      console.error("Unable to preload the Mitra response renderer", cause);
+      console.error("Unable to preload the AgriVista AI response renderer", cause);
     });
   }, []);
 
@@ -1625,7 +1592,7 @@ export function MitraAI({ initialOpen = false }: { initialOpen?: boolean }) {
             hideOrb ? "pointer-events-none scale-90 opacity-0" : "opacity-100",
           ].join(" ")}
         >
-          <MitraAiLogo size="lg" pulse={false} withOrb={true} />
+          <AgriVistaAiLogo size="lg" pulse={false} withOrb={true} />
         </button>
       )}
 
@@ -1675,7 +1642,7 @@ export function MitraAI({ initialOpen = false }: { initialOpen?: boolean }) {
               </button>
 
               <div className="relative size-10 shrink-0 overflow-hidden rounded-xl bg-gradient-to-b from-white to-slate-50 grid place-items-center shadow-[0_3px_8px_-2px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.9)]">
-                <MitraAiLogo size="xs" pulse={false} withOrb={false} />
+                <AgriVistaAiLogo size="xs" pulse={false} withOrb={false} />
               </div>
 
               <div className="relative min-w-0 flex-1">
@@ -1732,7 +1699,7 @@ export function MitraAI({ initialOpen = false }: { initialOpen?: boolean }) {
                     {messages.length === 0 && (
                       <div className="flex min-h-full flex-1 flex-col items-center justify-center px-4 py-8 text-center my-auto">
                         <div className="relative mb-5 grid size-16 place-items-center rounded-2xl bg-gradient-to-b from-white to-slate-50 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.08),0_4px_10px_-2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-slate-100">
-                          <MitraAiLogo size="md" pulse={false} withOrb={true} />
+                          <AgriVistaAiLogo size="md" pulse={false} withOrb={true} />
                         </div>
 
                         <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 leading-snug max-w-md">
@@ -1998,7 +1965,7 @@ export function MitraAI({ initialOpen = false }: { initialOpen?: boolean }) {
               </button>
 
               <div className="relative size-9 shrink-0 overflow-hidden rounded-xl bg-gradient-to-b from-white to-slate-50 grid place-items-center shadow-[0_2px_6px_-1px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
-                <MitraAiLogo size="xs" pulse={false} withOrb={false} />
+                <AgriVistaAiLogo size="xs" pulse={false} withOrb={false} />
               </div>
 
               <div className="relative min-w-0 flex-1">
@@ -2042,7 +2009,7 @@ export function MitraAI({ initialOpen = false }: { initialOpen?: boolean }) {
                   {messages.length === 0 && (
                     <div className="flex min-h-full flex-1 flex-col items-center justify-center px-4 py-8 text-center my-auto">
                       <div className="relative mb-5 grid size-14 place-items-center rounded-2xl bg-gradient-to-b from-white to-slate-50 shadow-[0_8px_20px_-4px_rgba(0,0,0,0.08),0_2px_6px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-slate-100">
-                        <MitraAiLogo size="sm" pulse={false} withOrb={true} />
+                        <AgriVistaAiLogo size="sm" pulse={false} withOrb={true} />
                       </div>
 
                       <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug max-w-xs">
