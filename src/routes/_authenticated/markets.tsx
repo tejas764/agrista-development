@@ -1,13 +1,14 @@
 import { LocationCard } from "@/components/location-card";
 import { CropPhoto } from "@/components/crop-photo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { motion, AnimatePresence } from "motion/react";
 import { Screen, TopBar } from "@/components/app-shell";
 import { buildPageHead } from "@/lib/seo";
 import { UnavailableState } from "@/components/market-meta";
+import { marketAvailabilityNotice, marketRequestFailureNotice } from "@/lib/market-availability";
 import { Reveal } from "@/components/reveal";
 import {
   StaggerContainer,
@@ -28,11 +29,10 @@ import {
   estimateTransport,
   roadDistanceKm,
 } from "@/lib/transport";
-import { inr } from "@/lib/format";
+import { formatIstDate, inr } from "@/lib/format";
 import {
   ArrowUpDown,
   Award,
-  Building2,
   ChevronRight,
   Filter,
   MapPin,
@@ -103,10 +103,14 @@ function MarketsPage() {
 
   const result = priceQuery.data ?? null;
 
-  const latestPerMarket = useMemo<PriceRecord[]>(
-    () => pickLatestPerMarket(result?.records ?? []),
-    [result],
-  );
+  const [selectedDay, setSelectedDay] = useState<"today" | "yesterday" | null>(null);
+  const today = useMemo(() => pickLatestPerMarket(result?.todayRecords ?? []), [result]);
+  const yesterday = useMemo(() => pickLatestPerMarket(result?.yesterdayRecords ?? []), [result]);
+  const day = selectedDay ?? (today.length || !yesterday.length ? "today" : "yesterday");
+  const latestPerMarket = day === "today" ? today : yesterday;
+  const unavailable = priceQuery.isError
+    ? marketRequestFailureNotice(priceQuery.error)
+    : marketAvailabilityNotice(result?.attempts ?? [], currentDistrict);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -120,98 +124,35 @@ function MarketsPage() {
   }, [latestPerMarket, query]);
 
   /* Distances for the top mandis, from real geocoded coordinates. */
-  const origin =
-    location?.latitude != null && location?.longitude != null
-      ? {
-          latitude: location.latitude,
-          longitude: location.longitude,
-        }
-      : null;
-
-  const [distances, setDistances] = useState<Record<string, number>>({});
-  const distanceCacheRef = useRef<Record<string, number>>({});
-
-  const distanceKey = (record: PriceRecord) =>
-    `${record.market}|${record.district}|${record.state}`;
-
-  const geoTargets = visible.slice(0, GEO_LIMIT);
-
-  const geoKey = origin
-    ? geoTargets.map((r) => r.market).join("|")
-    : "";
-
+  const latitude = location?.latitude;
+  const longitude = location?.longitude;
+  const targets = useMemo(() => visible.slice(0, GEO_LIMIT), [visible]);
+  const [coordinates, setCoordinates] = useState<Record<string, { latitude: number; longitude: number }>>({});
   useEffect(() => {
-    if (!origin || geoTargets.length === 0) return;
-
-    const pendingTargets = geoTargets.filter(
-      (record) =>
-        distanceCacheRef.current[distanceKey(record)] == null &&
-        distances[record.market] == null,
-    );
-
-    if (pendingTargets.length === 0) return;
-
+    if (latitude == null || longitude == null) return;
     let cancelled = false;
-
-    void (async () => {
-      const resolved: Record<string, number> = {};
-
-      await Promise.all(
-        pendingTargets.map(async (record) => {
-          const coords = await locateMarket(
-            record.market,
-            record.district,
-            record.state,
-          );
-
-          if (cancelled || !coords) return;
-
-          const km = roadDistanceKm(origin, coords);
-
-          distanceCacheRef.current[distanceKey(record)] = km;
-          resolved[record.market] = km;
-        }),
-      );
-
-      if (cancelled) return;
-
-      setDistances((prev) => {
-        let changed = false;
-        const next = { ...prev };
-
-        for (const [market, km] of Object.entries(resolved)) {
-          if (next[market] !== km) {
-            next[market] = km;
-            changed = true;
-          }
-        }
-
-        return changed ? next : prev;
-      });
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geoKey, origin?.latitude, origin?.longitude]);
-
-  const resolvedDistances = useMemo(() => {
-    const merged = { ...distances };
-
-    for (const [key, km] of Object.entries(distanceCacheRef.current)) {
-      const market = key.split("|")[0];
-      if (market && km != null) merged[market] = km;
-    }
-
-    return merged;
-  }, [distances]);
+    void Promise.all(targets.map(async (record) => {
+      const key = JSON.stringify([record.market, record.district, record.state]);
+      if (coordinates[key]) return;
+      const point = await locateMarket(record.market, record.district, record.state);
+      return point ? [key, point] as const : null;
+    })).then((entries) => {
+      const found = entries.filter((entry) => entry != null);
+      if (!cancelled && found.length) {
+        setCoordinates((previous) => ({ ...previous, ...Object.fromEntries(found) }));
+      }
+    });
+    return () => { cancelled = true; };
+  }, [targets, latitude, longitude, coordinates]);
 
   const rows = useMemo(
     () =>
       visible.map((record) => {
         const gross = record.modalPrice * qty;
-        const km = resolvedDistances[record.market];
+        const point = coordinates[JSON.stringify([record.market, record.district, record.state])];
+        const km = point && latitude != null && longitude != null
+          ? roadDistanceKm({ latitude, longitude }, point)
+          : undefined;
         const transport =
           km != null
             ? estimateTransport(km, qty, ratePerKm)
@@ -221,10 +162,7 @@ function MarketsPage() {
           (gross * commission) / 100,
         );
 
-        const net =
-          gross -
-          (transport?.totalCost ?? 0) -
-          commissionCost;
+        const net = transport ? gross - transport.totalCost - commissionCost : null;
 
         return {
           record,
@@ -234,14 +172,14 @@ function MarketsPage() {
           net,
         };
       }),
-    [visible, qty, resolvedDistances, ratePerKm, commission],
+    [visible, qty, coordinates, latitude, longitude, ratePerKm, commission],
   );
 
   // Sort rows based on active sorting filter
   const sortedRows = useMemo(() => {
     const list = [...rows];
     if (sortBy === "profit") {
-      return list.sort((a, b) => b.net - a.net);
+      return list.sort((a, b) => (b.net ?? -Infinity) - (a.net ?? -Infinity));
     }
     if (sortBy === "price") {
       return list.sort((a, b) => b.record.modalPrice - a.record.modalPrice);
@@ -271,8 +209,8 @@ function MarketsPage() {
   );
 
   const bestPractical =
-    withTransport.length > 1
-      ? [...withTransport].sort((a, b) => b.net - a.net)[0]
+    withTransport.length > 0
+      ? [...withTransport].sort((a, b) => (b.net ?? -Infinity) - (a.net ?? -Infinity))[0]
       : undefined;
 
   if (!currentDistrict || !currentState) {
@@ -388,12 +326,55 @@ function MarketsPage() {
                     Top Net in Hand
                   </p>
                   <p className="mt-0.5 font-display text-base sm:text-xl font-black text-emerald-700 dark:text-emerald-300 tabular-nums truncate">
-                    {bestPractical ? inr(bestPractical.net) : bestPrice ? inr(bestPrice.net) : "—"}
+                    {bestPractical?.net != null ? inr(bestPractical.net) : "—"}
                   </p>
                 </div>
               </div>
             </div>
           </motion.div>
+
+          {result && (today.length > 0 || yesterday.length > 0) && (
+            <section aria-label="Reporting day" className="mb-4 space-y-2">
+              <div className="flex gap-2">
+                {(["today", "yesterday"] as const).map((period) => (
+                  <button
+                    key={period}
+                    type="button"
+                    aria-pressed={day === period}
+                    onClick={() => setSelectedDay(period)}
+                    className={`press rounded-full border px-4 py-2 text-sm font-semibold ${day === period ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}
+                  >
+                    {period === "today" ? "Today" : "Yesterday"} ({period === "today" ? today.length : yesterday.length})
+                  </button>
+                ))}
+              </div>
+              <p className="text-sm text-muted-foreground" role="status">
+                {today.length === 0 && yesterday.length > 0 && "No verified reports for today. "}
+                {latestPerMarket[0] && `Reporting date: ${formatIstDate(latestPerMarket[0].date)} (IST).`}
+              </p>
+              {latestPerMarket.length === 1 && (
+                <div className="rounded-xl border border-border bg-card p-4">
+                  <p className="text-sm font-semibold">{t("oneReportingMandi")} · {latestPerMarket[0]?.market}</p>
+                  <table className="mt-2 w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-muted-foreground">
+                        <th scope="col" className="py-2 text-left">{t("reportedVariety")}</th>
+                        <th scope="col" className="text-right">{t("modalPrice")} · {t("perQuintal")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(day === "today" ? result.todayRecords : result.yesterdayRecords).map((record) => (
+                        <tr key={JSON.stringify([record.market, record.district, record.variety, record.grade])}>
+                          <td className="py-1">{record.variety || "—"}</td>
+                          <td className="text-right tabular-nums">{inr(record.modalPrice)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
 
           {/* =====================================================
               SEARCH, SORT & FILTERS BAR
@@ -537,24 +518,17 @@ function MarketsPage() {
             <MarketCardSkeleton count={3} />
           ) : rows.length === 0 ? (
             <Reveal className="mt-5" y={18}>
-              <div className="rounded-3xl border border-white/60 dark:border-white/10 bg-white/70 dark:bg-card/70 p-8 text-center shadow-lg backdrop-blur-xl">
-                <Building2 className="mx-auto size-10 text-muted-foreground/60" />
-                <h3 className="mt-3 font-display text-lg font-bold text-foreground">
-                  No active mandis found
-                </h3>
-                <p className="mt-1 text-sm text-muted-foreground max-w-md mx-auto">
-                  No APMC mandi records matched your filter criteria for {currentDistrict}. Try selecting another district or resetting your search.
-                </p>
-                <button
-                  onClick={() => {
-                    setQuery("");
-                    void priceQuery.refetch();
-                  }}
-                  className="mt-4 press inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-md"
-                >
-                  <RefreshCw className="size-3.5" /> Reset Filters
-                </button>
-              </div>
+              <UnavailableState
+                {...(latestPerMarket.length > 0
+                  ? { title: "No matching mandis", message: "Try a different market name." }
+                  : today.length > 0 || yesterday.length > 0
+                    ? { title: `No reports for ${day}`, message: `No verified ${crop.commodity} reports for ${currentDistrict} on this reporting day.` }
+                    : unavailable)}
+                onRetry={() => {
+                  setQuery("");
+                  void priceQuery.refetch();
+                }}
+              />
             </Reveal>
           ) : (
             <>
@@ -585,7 +559,7 @@ function MarketsPage() {
                         {bestPrice.record.grade ? ` · ${bestPrice.record.grade}` : ""}
                       </p>
 
-                      {bestPractical && bestPractical.record.market !== bestPrice.record.market && (
+                      {bestPractical?.net != null && bestPractical.record.market !== bestPrice.record.market && (
                         <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/20 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-foreground">
                           <Sparkles className="size-3.5 text-primary shrink-0" />
                           <span>
@@ -630,6 +604,7 @@ function MarketsPage() {
                           crop: crop.id,
                           state: row.record.state,
                           district: row.record.district,
+                          reportDate: row.record.date,
                         }}
                         className={`group relative block min-w-0 overflow-hidden rounded-3xl border transition-all duration-200 active:scale-[0.99] hover:-translate-y-1 hover:shadow-2xl ${
                           isBestPractical || isBestModal
@@ -736,7 +711,7 @@ function MarketsPage() {
                               Net in Hand:
                             </span>
                             <span className="font-display text-sm sm:text-lg font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
-                              {inr(row.net)}
+                              {row.net != null ? inr(row.net) : "?"}
                             </span>
                           </div>
                         </div>

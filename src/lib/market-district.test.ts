@@ -13,6 +13,8 @@ test("district aliases isolate only records for the selected district", () => {
   assert.equal(marketDistrictMatches("Nashik", "Nashik"), true);
   assert.equal(marketDistrictMatches("Nasik", "Nashik"), true);
   assert.equal(marketDistrictMatches("Pune", "Nashik"), false);
+  assert.equal(marketDistrictMatches("District Nasik", "Nashik District"), true);
+  assert.equal(marketDistrictMatches("पुणे", "नाशिक"), false);
 
   const records = [
     { district: "Nashik", modal: 4200 },
@@ -35,4 +37,11 @@ test("empty market message names the selected district", () => {
     noRecentMarketPricesMessage("Nashik"),
     "No recent verified market prices available for this crop in Nashik.",
   );
+});
+
+test("Bangalore city matches the published Bengaluru district and excludes Bengaluru Rural", () => {
+  assert.equal(marketDistrictMatches("Bengaluru", "Bangalore"), true);
+  assert.equal(marketDistrictMatches("Bengaluru", "Bangalore Urban"), true);
+  assert.equal(marketDistrictMatches("Bengaluru Rural", "Bangalore"), false);
+  assert.equal(marketDistrictMatches("Bengaluru Rural", "Bangalore Rural"), true);
 });

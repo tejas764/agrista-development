@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Screen, TopBar } from "@/components/app-shell";
 import { buildPageHead } from "@/lib/seo";
+import { useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 import { crops } from "@/lib/crops";
@@ -581,15 +582,12 @@ function ConfidenceDial({ value, label, note }: { value: number; label: string; 
   );
 }
 
-const cachedDiagnoseState = {
-  preview: null as string | null,
-  cropHint: "",
-  result: null as DiagnosisResult | null,
-  tab: "overview" as TabId,
-  treatmentCategory: "organic" as "organic" | "inorganic",
-};
-
 function DiagnosePage() {
+  const { user } = useAuth();
+  return user ? <DiagnosisWorkspace key={user.id} userId={user.id} /> : null;
+}
+
+function DiagnosisWorkspace({ userId }: { userId: string }) {
   const { lang } = useLang();
   const s = <K extends keyof typeof L>(k: K) => L[k][lang];
 
@@ -600,58 +598,17 @@ function DiagnosePage() {
   const analysisInFlightRef = useRef(false);
   const refreshedPhotoIdsRef = useRef(new Set<string>());
 
-  const [preview, setPreviewState] = useState<string | null>(() => cachedDiagnoseState.preview);
-  const [cropHint, setCropHintState] = useState(() => cachedDiagnoseState.cropHint);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [cropHint, setCropHint] = useState<string>("");
   const [busy, setBusy] = useState(false);
-  const [result, setResultState] = useState<DiagnosisResult | null>(() => cachedDiagnoseState.result);
+  const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [canRetry, setCanRetry] = useState(true);
   const [photoRefreshError, setPhotoRefreshError] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [tab, setTabState] = useState<TabId>(() => cachedDiagnoseState.tab);
-  const [treatmentCategory, setTreatmentCategoryState] = useState<"organic" | "inorganic">(
-    () => cachedDiagnoseState.treatmentCategory,
-  );
+  const [tab, setTab] = useState<TabId>("overview");
+  const [treatmentCategory, setTreatmentCategory] = useState<"organic" | "inorganic">("organic");
 
-  const setPreview = (v: string | null | ((prev: string | null) => string | null)) => {
-    setPreviewState((prev) => {
-      const next = typeof v === "function" ? v(prev) : v;
-      cachedDiagnoseState.preview = next;
-      return next;
-    });
-  };
-
-  const setCropHint = (v: string | ((prev: string) => string)) => {
-    setCropHintState((prev) => {
-      const next = typeof v === "function" ? v(prev) : v;
-      cachedDiagnoseState.cropHint = next;
-      return next;
-    });
-  };
-
-  const setResult = (v: DiagnosisResult | null | ((prev: DiagnosisResult | null) => DiagnosisResult | null)) => {
-    setResultState((prev) => {
-      const next = typeof v === "function" ? v(prev) : v;
-      cachedDiagnoseState.result = next;
-      return next;
-    });
-  };
-
-  const setTab = (v: TabId | ((prev: TabId) => TabId)) => {
-    setTabState((prev) => {
-      const next = typeof v === "function" ? v(prev) : v;
-      cachedDiagnoseState.tab = next;
-      return next;
-    });
-  };
-
-  const setTreatmentCategory = (v: "organic" | "inorganic" | ((prev: "organic" | "inorganic") => "organic" | "inorganic")) => {
-    setTreatmentCategoryState((prev) => {
-      const next = typeof v === "function" ? v(prev) : v;
-      cachedDiagnoseState.treatmentCategory = next;
-      return next;
-    });
-  };
   const [loadStep, setLoadStep] = useState(0);
   const diagnosis: DiagnosisOk | null = result?.ok && result.usable ? result : null;
 
@@ -702,7 +659,7 @@ function DiagnosePage() {
   const deleteFn = useServerFn(deleteCropDiagnosis);
 
   const history = useQuery({
-    queryKey: ["crop-diagnoses"],
+    queryKey: ["crop-diagnoses", userId],
     queryFn: () => listFn(),
     retry: false,
     staleTime: 60_000,
@@ -710,12 +667,12 @@ function DiagnosePage() {
 
   const treatmentFn = useServerFn(getDiagnosisTreatmentGuidance);
   const treatmentGuidance = useQuery({
-    queryKey: ["diagnosis-treatment", diagnosis?.savedId, lang],
+    queryKey: ["diagnosis-treatment", userId, diagnosis?.savedId, lang],
     queryFn: () => {
       if (!diagnosis?.savedId) throw new Error("TREATMENT_DIAGNOSIS_NOT_FOUND");
       return treatmentFn({ data: { diagnosisId: diagnosis.savedId, lang } });
     },
-    enabled: Boolean(diagnosis?.savedId),
+    enabled: Boolean(diagnosis?.savedId) && (tab === "treatment" || tab === "sources"),
     retry: false,
     staleTime: 60 * 60_000,
     gcTime: 60 * 60_000,
@@ -783,7 +740,7 @@ function DiagnosePage() {
 
   const remove = useMutation({
     mutationFn: (vars: { id: string }) => deleteFn({ data: vars }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["crop-diagnoses"] }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["crop-diagnoses", userId] }),
     onError: () => setError(L.historyError[lang]),
   });
 
@@ -804,7 +761,7 @@ function DiagnosePage() {
       severity: h.severity,
       symptoms: h.symptoms,
       causes: h.causes,
-      conditionsFavouring: [],
+      conditionsFavouring: h.conditionsFavouring,
       sprayRecommendations: h.sprayRecommendations,
       whatItIs: h.whatItIs ?? "",
       whyItHappens: h.whyItHappens ?? "",
@@ -843,7 +800,7 @@ function DiagnosePage() {
       });
       if (generation !== analysisGenerationRef.current) return;
       setResult(data);
-      setTab(data.ok && data.usable ? "treatment" : "overview");
+      setTab("overview");
       setTreatmentCategory("organic");
       track(data.ok ? "diagnose_completed" : "diagnose_failed", {
         label: requestedCropHint || null,
@@ -870,7 +827,7 @@ function DiagnosePage() {
         );
       } else {
         if (data.usable) scanRequestIdRef.current = null;
-        void qc.invalidateQueries({ queryKey: ["crop-diagnoses"] });
+        void qc.invalidateQueries({ queryKey: ["crop-diagnoses", userId] });
       }
     } catch (error) {
       track("diagnose_failed");
@@ -911,7 +868,7 @@ function DiagnosePage() {
   const tabs = [
     { id: "overview" as const, label: s("diseaseSection"), icon: Stethoscope },
     { id: "treatment" as const, label: s("organicSection"), icon: FlaskConical },
-    { id: "prevention" as const, label: s("spraySection"), icon: Leaf },
+    { id: "prevention" as const, label: s("prevention"), icon: Leaf },
     { id: "sources" as const, label: s("sourcesTab"), icon: BookOpen },
   ];
 
@@ -944,7 +901,7 @@ function DiagnosePage() {
               refreshedPhotoIdsRef.current.add(diagnosisId);
               void listFn()
                 .then((saved) => {
-                  qc.setQueryData(["crop-diagnoses"], saved);
+                  qc.setQueryData(["crop-diagnoses", userId], saved);
                   const refreshed = saved.find((item) => item.id === diagnosisId);
                   if (refreshed?.imageUrl) setPreview(refreshed.imageUrl);
                   else {
@@ -1202,6 +1159,11 @@ function DiagnosePage() {
                 {d.whyItHappens || d.whatItIs || s("noInfo")}
               </p>
             </Block>
+            {d.conditionsFavouring.length > 0 && (
+              <Block title={s("envConditions")}>
+                <Bullets items={d.conditionsFavouring} empty={s("noInfo")} />
+              </Block>
+            )}
             <Block title={s("nextSteps")}>
               {d.whatToDoNow.length === 0 ? (
                 <p className="text-sm leading-relaxed text-muted-foreground">{s("noInfo")}</p>
@@ -1265,9 +1227,7 @@ function DiagnosePage() {
               </p>
             )}
             <Block title={s("nonChemicalSteps")} className="diagnose-care">
-              {treatmentGuidance.data?.non_chemical_steps && treatmentGuidance.data.non_chemical_steps.length > 0 ? (
-                <Bullets items={treatmentGuidance.data.non_chemical_steps} empty={s("noInfo")} />
-              ) : treatmentGuidance.data?.generalCare && treatmentGuidance.data.generalCare.length > 0 ? (
+              {treatmentGuidance.data?.generalCare && treatmentGuidance.data.generalCare.length > 0 ? (
                 <Bullets items={treatmentGuidance.data.generalCare} empty={s("noInfo")} />
               ) : !treatmentGuidance.isLoading && treatmentGuidance.isError ? (
                 <Bullets items={diagnosisManagementFallback} empty={s("noInfo")} />
@@ -1309,33 +1269,15 @@ function DiagnosePage() {
             <div id="treatment-category-panel" role="tabpanel" className="space-y-3">
               {treatmentCategory === "organic" ? (
                 <Block title={s("treatmentOrganic")} className="diagnose-organic">
-                  {treatmentGuidance.data?.organic_sprays && treatmentGuidance.data.organic_sprays.length > 0 ? (
-                    <div className="space-y-3">
-                      {treatmentGuidance.data.organic_sprays.map((spray, idx) => (
-                        <article
-                          key={`${idx}-${spray.name}`}
-                          className="group relative rounded-xl border border-border/80 !bg-white dark:!bg-card p-4 sm:p-5 !shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:!shadow-lg"
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
-                            <div className="min-w-0 flex-1">
-                              <h4 className="text-sm font-bold text-foreground sm:text-base">
-                                {spray.name}
-                              </h4>
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                <span className="font-semibold text-foreground/75">{s("dosageLabel")}:</span> {spray.dosage}
-                              </p>
-                            </div>
-                            <div className="self-start sm:self-center shrink-0">
-                              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 shadow-xs">
-                                <span className="size-1.5 rounded-full bg-emerald-500" />
-                                {spray.dosage}
-                              </span>
-                            </div>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  ) : treatmentGuidance.data?.organicBiological?.length ? (
+                  {treatmentGuidance.data?.organicManagement.map((practice) => (
+                    <article key={practice.sourceUrl + practice.name} className="mb-3 rounded-xl border p-3">
+                      <h4 className="text-sm font-bold">{practice.name}</h4>
+                      <a className="text-xs underline" href={practice.sourceUrl} target="_blank" rel="noreferrer">
+                        {practice.sourceName}
+                      </a>
+                    </article>
+                  ))}
+                  {treatmentGuidance.data?.organicBiological?.length ? (
                     renderTreatmentOptions(treatmentGuidance.data.organicBiological)
                   ) : treatmentGuidance.isError ? (
                     <p className="rounded-xl border border-border/70 p-3 text-sm leading-relaxed text-muted-foreground">
@@ -1349,33 +1291,7 @@ function DiagnosePage() {
                 </Block>
               ) : (
                 <Block title={s("treatmentChemical")} className="diagnose-chemical">
-                  {treatmentGuidance.data?.inorganic_sprays && treatmentGuidance.data.inorganic_sprays.length > 0 ? (
-                    <div className="space-y-3">
-                      {treatmentGuidance.data.inorganic_sprays.map((spray, idx) => (
-                        <article
-                          key={`${idx}-${spray.name}`}
-                          className="group relative rounded-xl border border-border/80 !bg-white dark:!bg-card p-4 sm:p-5 !shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:!shadow-lg"
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
-                            <div className="min-w-0 flex-1">
-                              <h4 className="text-sm font-bold text-foreground sm:text-base">
-                                {spray.name}
-                              </h4>
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                <span className="font-semibold text-foreground/75">{s("dosageLabel")}:</span> {spray.dosage}
-                              </p>
-                            </div>
-                            <div className="self-start sm:self-center shrink-0">
-                              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 shadow-xs">
-                                <span className="size-1.5 rounded-full bg-emerald-500" />
-                                {spray.dosage}
-                              </span>
-                            </div>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  ) : treatmentGuidance.data?.chemical?.length ? (
+                  {treatmentGuidance.data?.chemical?.length ? (
                     renderTreatmentOptions(treatmentGuidance.data.chemical)
                   ) : treatmentGuidance.isError ? (
                     <p className="rounded-xl border border-border/70 p-3 text-sm leading-relaxed text-muted-foreground">

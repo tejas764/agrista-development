@@ -23,12 +23,11 @@ import { latestPerMarket, marketPricesQuery } from "@/lib/market-queries";
 import { getWeather } from "@/lib/weather-fetch";
 import type { WeatherResult } from "@/lib/weather.functions";
 import type { PriceRecord } from "@/lib/market-types";
-import { formatIstDateTime, inr, useIstNow } from "@/lib/format";
+import { formatIstDate, formatIstDateTime, inr, useIstNow } from "@/lib/format";
 import { bestFarmingWindow, conditionLabel, todayInsight, uvLabel } from "@/lib/farm-insights";
 
 import {
   ArrowRight,
-  CheckCircle2,
   CloudRain,
   CloudSun,
   Droplets,
@@ -139,56 +138,38 @@ function HomePage() {
           </div>
         )}
 
-        <div className="mb-5 md:hidden">
-          <AndroidAppDownload />
-        </div>
-
         <div className="space-y-6 sm:space-y-7">
-          {/* ===================================================
-              TOP SECTION: WEATHER SUMMARY + LOCATION SELECTOR
-          =================================================== */}
-          <section className="grid gap-5 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-7 xl:col-span-8">
-              <Reveal delay={40}>
-                <WeatherSummaryCard
-                  weather={weather}
-                  weatherIcon={WeatherIcon}
-                  farmingWindow={farmingWindow}
-                  weatherPending={weatherQuery.isLoading}
-                  weatherLinkLabel={t("weather")}
-                  insight={weather ? todayInsight(weather) : null}
-                  locationLabel={locationLabel}
-                  hasLocation={Boolean(location?.latitude != null && location?.longitude != null)}
-                  onRetry={() => void weatherQuery.refetch()}
-                  t={t}
-                />
-              </Reveal>
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div id="farm-location" className="scroll-mt-4 lg:col-start-2 lg:row-start-1">
+              <LocationCard />
             </div>
-
-            <div
-              id="farm-location"
-              className="order-first scroll-mt-4 lg:order-none lg:col-span-5 xl:col-span-4"
-            >
-              <Reveal delay={80}>
-                <LocationCard className="h-full" />
-              </Reveal>
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+              <MarketIntelligenceCard
+                primary={primary}
+                lang={lang}
+                location={location}
+                priceQuery={priceQuery}
+                records={records}
+                best={best}
+                marketCount={marketCount}
+                avgModal={avgModal}
+                spread={spread}
+                t={t}
+              />
             </div>
-          </section>
+          </div>
 
-          {/* ===================================================
-              MARKET INTELLIGENCE (PRIMARY METRIC CENTERPIECE)
-          =================================================== */}
-          <Reveal delay={120}>
-            <MarketIntelligenceCard
-              primary={primary}
-              lang={lang}
-              location={location}
-              priceQuery={priceQuery}
-              records={records}
-              best={best}
-              marketCount={marketCount}
-              avgModal={avgModal}
-              spread={spread}
+          <Reveal>
+            <WeatherSummaryCard
+              weather={weather}
+              weatherIcon={WeatherIcon}
+              farmingWindow={farmingWindow}
+              weatherPending={weatherQuery.isLoading}
+              weatherLinkLabel={t("weather")}
+              insight={weather ? todayInsight(weather) : null}
+              locationLabel={locationLabel}
+              hasLocation={Boolean(location?.latitude != null && location?.longitude != null)}
+              onRetry={() => void weatherQuery.refetch()}
               t={t}
             />
           </Reveal>
@@ -201,6 +182,7 @@ function HomePage() {
               <Reveal delay={160}>
                 <MarketActivity
                   records={records}
+                  yesterday={priceQuery.data?.freshness.level === "yesterday"}
                   primary={primary}
                   lang={lang}
                   priceQuery={priceQuery}
@@ -227,27 +209,9 @@ function HomePage() {
             </div>
           </section>
 
-          {/* Fallback weather error state */}
-          {!weather && location?.latitude != null && weatherQuery.data && !weatherQuery.data.ok && (
-            <Reveal delay={220}>
-              <div className="flex items-center justify-between rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs">
-                <div className="flex items-center gap-2 text-destructive">
-                  <CloudSun className="size-4 shrink-0" />
-                  <span className="font-semibold">Weather service temporarily unreachable.</span>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-xs font-bold"
-                  onClick={() => void weatherQuery.refetch()}
-                >
-                  <RefreshCw className="mr-1 size-3" />
-                  {t("retry")}
-                </Button>
-              </div>
-            </Reveal>
-          )}
+          <div className="md:hidden">
+            <AndroidAppDownload />
+          </div>
         </div>
       </main>
     </Screen>
@@ -529,12 +493,11 @@ function MarketIntelligenceCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-            <CheckCircle2 className="size-3" />
-            Validated APMC Data
-          </span>
-        </div>
+        {best && (
+          <p className="text-xs font-semibold text-muted-foreground">
+            {t("reported")} {formatIstDate(best.date)}
+          </p>
+        )}
       </div>
 
       {/* Main Content Area */}
@@ -543,7 +506,7 @@ function MarketIntelligenceCard({
           <MapPin className="mx-auto size-8 text-muted-foreground/60" />
           <h3 className="mt-2 text-sm font-extrabold text-foreground">Select your district</h3>
           <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-            Choose your home district above to view official APMC mandi rates and market
+            Choose your home district to view official APMC mandi rates and market
             comparisons.
           </p>
         </div>
@@ -567,7 +530,7 @@ function MarketIntelligenceCard({
 
             <div className="mt-2 flex items-baseline gap-2">
               <span className="font-display text-4xl font-black tracking-tight text-foreground sm:text-5xl">
-                <AnimatedNumber value={best.modalPrice} prefix="₹" formatIndian />
+                {inr(best.modalPrice)}
               </span>
               <span className="text-xs font-bold text-muted-foreground">/ quintal</span>
             </div>
@@ -576,7 +539,7 @@ function MarketIntelligenceCard({
             <div className="mt-3 flex items-center gap-1.5 text-xs font-extrabold text-foreground">
               <Navigation className="size-3.5 text-primary" />
               <span>
-                {best.market} APMC ({best.district})
+                {best.market} ({best.district})
               </span>
             </div>
 
@@ -652,9 +615,7 @@ function MarketIntelligenceCard({
               <div className="mt-4 rounded-xl border border-dashed border-border/80 bg-muted/15 p-4 text-xs text-muted-foreground">
                 <p className="font-bold text-foreground">Single APMC market report available</p>
                 <p className="mt-1 leading-relaxed">
-                  Only 1 mandi has currently filed prices for {primary.name[lang]} in{" "}
-                  {location.district} today. Tap &ldquo;Compare all markets&rdquo; to view rates
-                  across neighboring districts.
+                  {best.market} · {t("reported")} {formatIstDate(best.date)}
                 </p>
               </div>
             ) : null}
@@ -881,6 +842,7 @@ function FieldSignal({ weather }: { weather: ActiveWeather }) {
 
 function MarketActivity({
   records,
+  yesterday,
   primary,
   lang,
   priceQuery,
@@ -888,6 +850,7 @@ function MarketActivity({
   t,
 }: {
   records: PriceRecord[];
+  yesterday: boolean;
   primary: Crop;
   lang: Lang;
   priceQuery: ReturnType<typeof useQuery>;
@@ -902,7 +865,7 @@ function MarketActivity({
             APMC Market Activity
           </p>
           <h2 className="mt-0.5 font-display text-base font-black tracking-tight text-foreground sm:text-lg">
-            {t("todayPrices")}
+            {t(yesterday ? "yesterdayPrices" : "todayPrices")}
           </h2>
         </div>
 

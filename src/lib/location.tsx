@@ -17,6 +17,8 @@ export type FarmLocation = {
   state: string;
   district: string;
   city: string;
+  village?: string;
+  taluka?: string;
   place: string;
   latitude: number | null;
   longitude: number | null;
@@ -54,11 +56,14 @@ const LocationContext = createContext<Ctx>({
 function normalize(raw: unknown): FarmLocation | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Partial<FarmLocation>;
-  if (!value.state && !value.district && !value.city) return null;
+  const hasCoordinates = Number.isFinite(value.latitude) && Number.isFinite(value.longitude);
+  if (!value.state && !value.district && !value.city && !hasCoordinates) return null;
   return {
     state: value.state ?? "",
     district: value.district ?? "",
     city: value.city ?? "",
+    ...(typeof value.village === "string" ? { village: value.village } : {}),
+    ...(typeof value.taluka === "string" ? { taluka: value.taluka } : {}),
     place: value.place ?? value.city ?? value.district ?? value.state ?? "",
     latitude: typeof value.latitude === "number" ? value.latitude : null,
     longitude: typeof value.longitude === "number" ? value.longitude : null,
@@ -88,6 +93,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<FarmLocation | null>(readSavedLocation);
   const [status, setStatus] = useState<Ctx["status"]>(() => (location ? "ready" : "idle"));
   const [error, setError] = useState<string | null>(null);
+  const locationRequest = useRef(0);
 
   // Fall back to whatever the profile already knows.
   useEffect(() => {
@@ -129,6 +135,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   );
 
   const detect = useCallback(async () => {
+    const request = ++locationRequest.current;
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setStatus("error");
       setError("This device cannot share its location. Enter your city and district instead.");
@@ -169,7 +176,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
       const latitude = position.coords.latitude;
       const longitude = position.coords.longitude;
-      const place = await reverseGeocode({ data: { latitude, longitude } });
+      const place = await reverseGeocode({ data: { latitude, longitude } }).catch(() => null);
+      if (request !== locationRequest.current) return;
 
       persist({
         state: place?.state ?? "",
@@ -187,6 +195,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         );
       }
     } catch (err) {
+      if (request !== locationRequest.current) return;
       const code = (err as GeolocationPositionError)?.code;
       setStatus(code === 1 ? "denied" : "error");
       setError(
@@ -207,6 +216,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       village?: string;
       taluka?: string;
     }) => {
+      const request = ++locationRequest.current;
       const village = next.village?.trim() ?? "";
       const taluka = next.taluka?.trim() ?? "";
       const city = next.city?.trim() ?? "";
@@ -222,11 +232,14 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         district: next.district,
         state: next.state,
       });
+      if (request !== locationRequest.current) return;
 
       persist({
         state: next.state || hit?.state || "",
         district: next.district || hit?.district || "",
         city: primaryPlace,
+        village,
+        taluka,
         place: displayPlace || primaryPlace || next.district || next.state,
         latitude: hit?.latitude ?? null,
         longitude: hit?.longitude ?? null,

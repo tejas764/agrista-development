@@ -6,7 +6,7 @@
  */
 import type { Coords } from "./transport";
 
-const CACHE_KEY = "mm-market-geo";
+const CACHE_KEY = "mm-market-geo-v2";
 const MISS = "none";
 
 type CacheShape = Record<string, { lat: number; lon: number } | typeof MISS>;
@@ -52,17 +52,17 @@ async function geocode(query: string, state: string): Promise<Coords | null> {
   url.searchParams.set("format", "json");
 
   const response = await fetch(url.toString(), { headers: { accept: "application/json" } });
-  if (!response.ok) return null;
+  if (!response.ok) throw new Error("Market coordinate lookup unavailable");
   const json = (await response.json()) as {
     results?: { latitude: number; longitude: number; admin1?: string }[];
   };
   const hits = json.results ?? [];
   if (hits.length === 0) return null;
-  const inState = state
-    ? hits.filter((h) => (h.admin1 ?? "").toLowerCase().includes(state.toLowerCase().slice(0, 6)))
-    : hits;
-  const hit = (inState[0] ?? hits[0])!;
-  return { latitude: hit.latitude, longitude: hit.longitude };
+  const hit = hits.find((place) =>
+    (!state || place.admin1?.trim().toLowerCase() === state.trim().toLowerCase()) &&
+    Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
+  );
+  return hit ? { latitude: hit.latitude, longitude: hit.longitude } : null;
 }
 
 /**
@@ -86,15 +86,13 @@ export async function locateMarket(
     try {
       const hit = await geocode(attempt, state);
       if (hit) {
-        cache[key] = { lat: hit.latitude, lon: hit.longitude };
-        writeCache(cache);
+        writeCache({ ...readCache(), [key]: { lat: hit.latitude, lon: hit.longitude } });
         return hit;
       }
     } catch {
       return null; // network problem: don't poison the cache
     }
   }
-  cache[key] = MISS;
-  writeCache(cache);
+  writeCache({ ...readCache(), [key]: MISS });
   return null;
 }

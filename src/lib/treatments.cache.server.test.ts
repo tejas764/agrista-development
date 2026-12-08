@@ -5,9 +5,6 @@ import { getCachedTreatmentGuidance } from "./treatments.cache.server.ts";
 import type { TreatmentGuidance } from "./treatments.schema.ts";
 
 const guidance: TreatmentGuidance = {
-  organic_sprays: [],
-  inorganic_sprays: [],
-  non_chemical_steps: [],
   generalCare: [],
   organicManagement: [],
   organicBiological: [],

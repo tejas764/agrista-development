@@ -467,8 +467,9 @@ If usable is true:
 - explain what visible evidence supports the leading possibility in whyItHappens
 - fill the diagnosis fields
 - use confidence from 1 to 95
-- only set severity when the image genuinely supports it
-- otherwise use null
+- describe severity only for the visible area, with a short observation that supports the rating; never infer field-wide severity from one image
+- use null for severity if the visible area is insufficient
+- use monitoring to describe one observable change to check and when to seek an in-person assessment if the crop worsens
 - do not provide spray products, active ingredients, dosages, or treatment citations;
   treatment guidance is retrieved separately from opened agricultural sources
 

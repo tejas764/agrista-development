@@ -6,7 +6,6 @@ import { z } from "zod";
 import { readMandiPrices, readWeather } from "@/lib/agrivista-tools.server";
 import { schemes } from "@/lib/schemes";
 import { crops } from "@/lib/crops";
-import { validStoredSprayRecommendations } from "@/lib/diagnose.server";
 
 type ChatBody = {
   messages?: unknown;
@@ -584,7 +583,7 @@ export const Route = createFileRoute("/api/chat")({
                   let query = supabase
                     .from("crop_diagnoses")
                     .select(
-                      "id,created_at,crop,condition,confidence,severity,symptoms,causes,what_it_is,why_it_happens,what_to_do_now,prevention,spray_recommendations,uncertainty_note,image_path",
+                      "id,created_at,crop,condition,confidence,severity,symptoms,causes,what_it_is,why_it_happens,what_to_do_now,prevention,uncertainty_note,image_path",
                     )
                     .eq("user_id", authenticatedUserId)
                     .eq("usable", true)
@@ -636,12 +635,6 @@ export const Route = createFileRoute("/api/chat")({
                     possibleCause: scan.why_it_happens,
                     actionsPreviouslySuggested: scan.what_to_do_now,
                     preventionPreviouslySuggested: scan.prevention,
-                    sprayRecommendations: validStoredSprayRecommendations(
-                      scan.spray_recommendations,
-                    ).map((recommendation) => ({
-                      ...recommendation,
-                      verificationStatus: "AI-suggested — verification required",
-                    })),
                     uncertainty: scan.uncertainty_note,
                     savedPhotoAvailable: Boolean(scan.image_path),
                   }));

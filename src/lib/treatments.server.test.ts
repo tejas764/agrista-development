@@ -14,180 +14,56 @@ const diagnosis = {
   symptoms: ["Concentric leaf spots"],
 };
 
-const modelOutput = {
-  disease: "Tomato early blight",
-  organic_sprays: [
-    {
-      name: "Neem Oil 10000 ppm",
-      dosage: "2 ml/L",
-    },
-  ],
-  inorganic_sprays: [
-    {
-      name: "Mancozeb 75% WP",
-      dosage: "2.5 kg/ha",
-    },
-  ],
-  non_chemical_steps: [
-    "Rotate crops with non-host species",
-    "Remove and destroy infected lower leaves",
-  ],
+const candidate = {
+  recommendationType: "active_ingredient",
+  activeIngredient: "Example ingredient",
+  targetCrop: "Tomato",
+  targetCondition: "Early blight",
+  rationale: "Supported by the source.",
+  sourceUrl: "https://ppqs.gov.in/record",
+  dose: "model-generated dose",
 };
+const output = {
+  causeCategory: "fungal",
+  generalCare: ["Check nearby plants."],
+  organicManagement: [],
+  organicBiological: [],
+  chemical: [candidate],
+};
+const opened = [{
+  name: "browser.open",
+  output: "L1: URL: https://ppqs.gov.in/record\nL2: Official record\nL3: Tomato early blight Example ingredient",
+}];
 
-test("uses only the spray-specific Groq key for treatment research", async () => {
-  const originalFetch = globalThis.fetch;
-  const originalApiKey = process.env["GROQ_API_KEY"];
-  const originalSprayApiKey = process.env["GROQ_SPRAY_API_KEY"];
-  let requestBody: Record<string, unknown> | undefined;
-  process.env["GROQ_API_KEY"] = "ordinary-ai-test-key";
-  process.env["GROQ_SPRAY_API_KEY"] = "spray-only-test-key";
-  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
-    assert.equal(new Headers(init?.headers).get("authorization"), "Bearer spray-only-test-key");
-    requestBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
-    return new Response(
-      JSON.stringify({
-        choices: [
-          {
-            message: {
-              content: JSON.stringify(modelOutput),
-            },
-          },
-        ],
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
-    );
-  }) as typeof fetch;
+test("uses the research key and requires official evidence before showing a product", async (t) => {
+  const originalKey = process.env["GROQ_SPRAY_API_KEY"];
+  process.env["GROQ_SPRAY_API_KEY"] = "research-test-key";
+  t.after(() => {
+    if (originalKey === undefined) delete process.env["GROQ_SPRAY_API_KEY"];
+    else process.env["GROQ_SPRAY_API_KEY"] = originalKey;
+  });
+  let evidence: typeof opened = [];
+  t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    assert.equal(new Headers(init.headers).get("authorization"), "Bearer research-test-key");
+    const request = JSON.parse(String(init.body));
+    assert.deepEqual(request.tools, [{ type: "browser_search" }]);
+    assert.equal(JSON.parse(request.messages[1].content).diagnosis.crop, "Tomato");
+    return Response.json({ choices: [{ message: {
+      content: JSON.stringify(output), executed_tools: evidence,
+    } }] });
+  });
 
-  try {
-    const result = await retrieveTreatmentGuidance({ ...diagnosis, selectedCrop: "Potato" }, "en");
+  const unsupported = await retrieveTreatmentGuidance(diagnosis, "en");
+  assert.deepEqual(unsupported.chemical, []);
 
-    assert.equal(requestBody?.["model"], "openai/gpt-oss-120b");
-    assert.equal(requestBody?.["max_completion_tokens"], 2400);
-    assert.deepEqual(requestBody?.["response_format"], { type: "json_object" });
-    assert.equal(requestBody?.["temperature"], 0.2);
-    assert.equal(result.organic_sprays.length, 1);
-    assert.equal(result.organic_sprays[0]?.name, "Neem Oil 10000 ppm");
-    assert.equal(result.organic_sprays[0]?.dosage, "2 ml/L");
-    assert.equal(result.inorganic_sprays.length, 1);
-    assert.equal(result.inorganic_sprays[0]?.name, "Mancozeb 75% WP");
-    assert.equal(result.inorganic_sprays[0]?.dosage, "2.5 kg/ha");
-    assert.equal(result.non_chemical_steps.length, 2);
-    const messages = requestBody?.["messages"] as { content: string }[] | undefined;
-    assert.match(
-      messages?.[0]?.content ?? "",
-      /You are an expert agronomist/,
-    );
-    assert.match(
-      messages?.[0]?.content ?? "",
-      /Mancozeb 75% WP/,
-    );
-    assert.match(
-      messages?.[1]?.content ?? "",
-      /Crop: Tomato, Disease: Possible early blight/,
-    );
-  } finally {
-    globalThis.fetch = originalFetch;
-    if (originalApiKey === undefined) delete process.env["GROQ_API_KEY"];
-    else process.env["GROQ_API_KEY"] = originalApiKey;
-    if (originalSprayApiKey === undefined) delete process.env["GROQ_SPRAY_API_KEY"];
-    else process.env["GROQ_SPRAY_API_KEY"] = originalSprayApiKey;
-  }
-});
+  evidence = opened;
+  const supported = await retrieveTreatmentGuidance(diagnosis, "en");
+  assert.equal(supported.chemical.length, 1);
+  assert.equal(supported.chemical[0]?.sourceUrl, candidate.sourceUrl);
+  assert.equal(supported.chemical[0]?.dose, null);
 
-test("produces verified organic and inorganic recommendations from the diagnosis context", async () => {
-  const originalFetch = globalThis.fetch;
-  const originalSprayApiKey = process.env["GROQ_SPRAY_API_KEY"];
-  process.env["GROQ_SPRAY_API_KEY"] = "spray-only-test-key";
-  globalThis.fetch = (async () =>
-    new Response(
-      JSON.stringify({
-        choices: [
-          {
-            message: {
-              content: JSON.stringify(modelOutput),
-            },
-          },
-        ],
-      }),
-      { status: 200 },
-    )) as typeof fetch;
-
-  try {
-    const result = await retrieveTreatmentGuidance(diagnosis, "en");
-    assert.equal(result.organic_sprays.length, 1);
-    assert.equal(result.inorganic_sprays.length, 1);
-    assert.equal(result.organic_sprays[0]?.name, "Neem Oil 10000 ppm");
-    assert.equal(result.organic_sprays[0]?.dosage, "2 ml/L");
-    assert.equal(result.inorganic_sprays[0]?.name, "Mancozeb 75% WP");
-    assert.equal(result.inorganic_sprays[0]?.dosage, "2.5 kg/ha");
-    assert.equal(result.non_chemical_steps.length, 2);
-  } finally {
-    globalThis.fetch = originalFetch;
-    if (originalSprayApiKey === undefined) delete process.env["GROQ_SPRAY_API_KEY"];
-    else process.env["GROQ_SPRAY_API_KEY"] = originalSprayApiKey;
-  }
-});
-
-test("parses a complete response returned in a fenced JSON block with opened evidence", async () => {
-  const originalFetch = globalThis.fetch;
-  const originalSprayApiKey = process.env["GROQ_SPRAY_API_KEY"];
-  process.env["GROQ_SPRAY_API_KEY"] = "spray-only-test-key";
-  globalThis.fetch = (async () =>
-    new Response(
-      JSON.stringify({
-        choices: [
-          {
-            finish_reason: "stop",
-            message: {
-              content: `\`\`\`json\n${JSON.stringify(modelOutput)}\n\`\`\``,
-            },
-          },
-        ],
-      }),
-      { status: 200 },
-    )) as typeof fetch;
-
-  try {
-    const result = await retrieveTreatmentGuidance(diagnosis, "en");
-    assert.equal(result.organic_sprays.length, 1);
-    assert.equal(result.inorganic_sprays.length, 1);
-    assert.equal(result.organic_sprays[0]?.name, "Neem Oil 10000 ppm");
-    assert.equal(result.inorganic_sprays[0]?.name, "Mancozeb 75% WP");
-  } finally {
-    globalThis.fetch = originalFetch;
-    if (originalSprayApiKey === undefined) delete process.env["GROQ_SPRAY_API_KEY"];
-    else process.env["GROQ_SPRAY_API_KEY"] = originalSprayApiKey;
-  }
-});
-
-test("passes uncertain diagnosis context to Groq but suppresses product candidates below the confidence threshold", async () => {
-  const originalFetch = globalThis.fetch;
-  const originalSprayApiKey = process.env["GROQ_SPRAY_API_KEY"];
-  process.env["GROQ_SPRAY_API_KEY"] = "spray-only-test-key";
-  let requestMessage = "";
-  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body)) as {
-      messages: { content: string }[];
-    };
-    requestMessage = body.messages[1]?.content ?? "";
-    return new Response(
-      JSON.stringify({
-        choices: [{ message: { content: JSON.stringify(modelOutput) } }],
-      }),
-      { status: 200 },
-    );
-  }) as typeof fetch;
-
-  try {
-    const result = await retrieveTreatmentGuidance({ ...diagnosis, confidence: 30 }, "en");
-    assert.match(requestMessage, /Crop: Tomato, Disease: Possible early blight/);
-    assert.equal(result.organic_sprays.length, 1);
-    assert.equal(result.inorganic_sprays.length, 1);
-  } finally {
-    globalThis.fetch = originalFetch;
-    if (originalSprayApiKey === undefined) delete process.env["GROQ_SPRAY_API_KEY"];
-    else process.env["GROQ_SPRAY_API_KEY"] = originalSprayApiKey;
-  }
+  const uncertain = await retrieveTreatmentGuidance({ ...diagnosis, confidence: 30 }, "en");
+  assert.deepEqual(uncertain.chemical, []);
 });
 
 test("does not retry an uncertain network failure", async () => {

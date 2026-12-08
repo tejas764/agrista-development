@@ -257,6 +257,7 @@ const dict = {
   diagnose: { en: "Diagnose", mr: "रोग ओळख", hi: "रोग पहचान" },
   mitraLink: { en: "AgriVista Link", mr: "AgriVista Link", hi: "AgriVista Link" },
 
+  yesterdayPrices: { en: "Yesterday’s crop prices", mr: "कालचे पीक दर", hi: "कल के फसल भाव" },
   todayPrices: { en: "Today's crop prices", mr: "आजचे पीक दर", hi: "आज के फसल भाव" },
   quickActions: { en: "Quick actions", mr: "झटपट क्रिया", hi: "क्विक एक्शन" },
   aiRecommendation: {
@@ -352,6 +353,8 @@ const dict = {
   },
   minPrice: { en: "Min", mr: "किमान", hi: "न्यूनतम" },
   maxPrice: { en: "Max", mr: "कमाल", hi: "अधिकतम" },
+  oneReportingMandi: { en: "One mandi reported for this day", mr: "या दिवसासाठी एका बाजाराची नोंद आहे", hi: "इस दिन एक मंडी ने भाव दर्ज किए" },
+  reportedVariety: { en: "Reported variety", mr: "नोंदवलेला वाण", hi: "दर्ज किस्म" },
   modalPrice: { en: "Modal", mr: "सरासरी", hi: "मॉडल" },
   transportRate: {
     en: "Transport cost per quintal",

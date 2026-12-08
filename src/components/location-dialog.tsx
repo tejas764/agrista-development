@@ -7,6 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { marketDistrictVariants } from "@/lib/market-district";
 import { useLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +28,8 @@ interface LocationDialogProps {
     state?: string;
     district?: string;
     city?: string;
+    taluka?: string;
+    village?: string;
   } | null;
   onSave: (location: {
     state: string;
@@ -64,13 +67,14 @@ export function LocationDialog({
         : "";
       setSelectedState(initialNormState);
       setSelectedDistrict(currentLocation?.district || "");
-      setSelectedTaluka(currentLocation?.city || "");
-      setSelectedVillage("");
+      setSelectedTaluka(currentLocation?.taluka ?? currentLocation?.city ?? "");
+      setSelectedVillage(currentLocation?.village ?? "");
       setLoadError(null);
     }
   }, [open, currentLocation]);
 
   // When state changes, fetch its geographic directory
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!selectedState) {
       setStateData(null);
@@ -79,6 +83,7 @@ export function LocationDialog({
     }
 
     let active = true;
+    setStateData(null);
     setLoadingStateData(true);
     setLoadError(null);
 
@@ -101,7 +106,7 @@ export function LocationDialog({
     return () => {
       active = false;
     };
-  }, [selectedState]);
+  }, [selectedState, retry]);
 
   // Derived options based on strict parent-child hierarchy
   const availableDistricts = useMemo(() => {
@@ -196,21 +201,7 @@ export function LocationDialog({
               variant="outline"
               size="sm"
               className="h-7 text-xs"
-              onClick={() => {
-                if (selectedState) {
-                  setLoadingStateData(true);
-                  setLoadError(null);
-                  fetchStateHierarchy(selectedState)
-                    .then((data) => {
-                      setStateData(data);
-                      setLoadingStateData(false);
-                    })
-                    .catch((e: unknown) => {
-                      setLoadingStateData(false);
-                      setLoadError(e instanceof Error ? e.message : "Error loading data");
-                    });
-                }
-              }}
+              onClick={() => setRetry((count) => count + 1)}
             >
               {t("retry")}
             </Button>
@@ -241,6 +232,7 @@ export function LocationDialog({
             }
             value={selectedDistrict}
             options={availableDistricts}
+            searchNames={marketDistrictVariants}
             onChange={handleDistrictChange}
             disabled={!selectedState || loadingStateData || saving}
             loading={loadingStateData}
@@ -359,6 +351,7 @@ function SearchableSelect({
   placeholder,
   value,
   options,
+  searchNames,
   onChange,
   disabled = false,
   loading = false,
@@ -369,6 +362,7 @@ function SearchableSelect({
   placeholder: string;
   value: string;
   options: readonly string[];
+  searchNames?: (option: string) => string[];
   onChange: (val: string) => void;
   disabled?: boolean;
   loading?: boolean;
@@ -405,8 +399,8 @@ function SearchableSelect({
   const filtered = useMemo(() => {
     if (!search.trim()) return options;
     const q = search.trim().toLowerCase();
-    return options.filter((opt) => opt.toLowerCase().includes(q));
-  }, [options, search]);
+    return options.filter((opt) => (searchNames?.(opt) ?? [opt]).some((name) => name.toLowerCase().includes(q)));
+  }, [options, search, searchNames]);
 
   return (
     <div className="relative" ref={containerRef}>

@@ -1,4 +1,8 @@
-const normalizeDistrict = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+const districtName = (value: string) =>
+  value.normalize("NFKC").trim().replace(/^district\s+|\s+district$/gi, "").trim();
+
+const normalizeDistrict = (value: string) =>
+  districtName(value).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 
 const DISTRICT_ALIASES: string[][] = [
   ["Nashik", "Nasik"],
@@ -8,7 +12,8 @@ const DISTRICT_ALIASES: string[][] = [
   ["Gurugram", "Gurgaon"],
   ["Prayagraj", "Allahabad"],
   ["Ayodhya", "Faizabad"],
-  ["Bengaluru Urban", "Bangalore Urban", "Bangalore"],
+  ["Bengaluru", "Bengaluru Urban", "Bangalore Urban", "Bangalore"],
+  ["Bengaluru Rural", "Bangalore Rural"],
   ["Mysuru", "Mysore"],
   ["Belagavi", "Belgaum"],
   ["Kalaburagi", "Gulbarga"],
@@ -31,7 +36,7 @@ export function marketDistrictVariants(value: string) {
     group.some((candidate) => normalizeDistrict(candidate) === normalized),
   );
 
-  return [...new Set([titleCase(value), ...(aliases ?? [])])];
+  return [...new Set([titleCase(districtName(value)), ...(aliases ?? [])])];
 }
 
 export function marketDistrictMatches(recordDistrict: string, selectedDistrict: string) {

@@ -321,6 +321,7 @@ function districtEq(a: string, b: string) {
 function isValid(record: PriceRecord) {
   return (
     Boolean(record.market) &&
+    !/(?:District|State) Average$/i.test(record.market) &&
     Boolean(record.date) &&
     Number.isFinite(record.minPrice) &&
     Number.isFinite(record.maxPrice) &&
@@ -328,7 +329,8 @@ function isValid(record: PriceRecord) {
     record.modalPrice > 0 &&
     record.minPrice >= 0 &&
     record.maxPrice >= record.minPrice &&
-    record.modalPrice <= record.maxPrice * 1.5
+    record.modalPrice >= record.minPrice &&
+    record.modalPrice <= record.maxPrice
   );
 }
 
@@ -636,8 +638,12 @@ function buildAgmarknetUrl(
     }
     if (filters.state) url.searchParams.set("filters[State]", titleCase(filters.state));
     if (filters.district) url.searchParams.set("filters[District]", titleCase(filters.district));
-    if (filters.market) url.searchParams.set("filters[Market]", titleCase(filters.market));
+    if (filters.market) url.searchParams.set("filters[Market]", filters.market.trim());
     if (arrivalDate) url.searchParams.set("filters[Arrival_Date]", arrivalDate);
+  } else if (resourceId === AGMARKNET_DAILY) {
+    // This resource uses lowercase field IDs. Match district aliases locally.
+    if (filters.state) url.searchParams.set("filters[state]", filters.state);
+    if (filters.commodity) url.searchParams.set("filters[commodity]", filters.commodity);
   }
   return url;
 }
@@ -682,22 +688,78 @@ async function fetchAgmarknetRows(
   return { rows, payload, statusCode };
 }
 
+async function readMatchingVarietyRows(
+  filters: MarketFilters,
+  apiKey: string,
+  fetchedAt: string,
+  history: boolean,
+  deadlineAtMs = Date.now() + DATA_GOV_REQUEST_BUDGET_MS,
+): Promise<ProviderResult> {
+  let result: ProviderResult = { records: [], statusCode: null, sourceUpdatedAt: null };
+  let sawRows = false;
+  let sawValidRows = false;
+  const variants = marketCommodityVariants(filters.commodity);
+  const districts = filters.district ? marketDistrictVariants(filters.district) : [undefined];
+  const request = async (query: MarketFilters, limit: number) => {
+    const now = new Date(fetchedAt);
+    const dates = history ? [undefined] : [now, new Date(now.getTime() - 86_400_000)].map(
+      (date) => istToday(date).split("-").reverse().join("/"),
+    );
+    const pages = await Promise.allSettled(dates.map((date) =>
+      fetchAgmarknetRows(AGMARKNET_VARIETY, apiKey, query, limit, date, deadlineAtMs),
+    ));
+    const responses = pages.flatMap((page) => page.status === "fulfilled" ? [page.value] : []);
+    const failure = pages.find((page) => page.status === "rejected");
+    const response = responses[0];
+    if (!response) throw failure?.reason;
+    const sourceUpdatedAt = datasetUpdatedAt((response.payload ?? {}) as Record<string, unknown>);
+    const rawRows = responses.flatMap((page) => page.rows);
+    const rows = normalizeRows(rawRows, {
+      providerId: "agmarknet_variety",
+      source: "AGMARKNET \u00b7 Government of India",
+      sourceUpdatedAt,
+      fetchedAt,
+    });
+    sawRows ||= rawRows.length > 0;
+    sawValidRows ||= rows.length > 0;
+    const records = history
+      ? rows.filter((row) => matchesMarketFilters(row, filters))
+      : currentMarketRecords(rows, filters);
+    if (!records.length && failure) throw failure.reason;
+    result = { records, sourceUpdatedAt, statusCode: response.statusCode };
+    return records.length > 0;
+  };
+
+  for (const commodity of variants) {
+    for (const district of districts) {
+      const query = { ...filters, commodity, district };
+      if (await request(query, history ? 60 : AGMARKNET_MAX_RECORDS)) return result;
+      // Some official market names include trailing whitespace in the source.
+      if (filters.market && await request({ ...query, market: undefined }, AGMARKNET_PAGE_SIZE)) {
+        return result;
+      }
+    }
+  }
+  // Some resources ignore a district filter or index its name differently.
+  // Keep the original district and market requirements on every returned row.
+  if (filters.district) {
+    for (const commodity of variants) {
+      if (await request({ state: filters.state, commodity }, AGMARKNET_PAGE_SIZE)) return result;
+    }
+  }
+  if (sawRows && !sawValidRows) {
+    throw new DataGovRequestError("invalid_json", "data.gov.in returned no usable market-price records", result.statusCode ?? undefined);
+  }
+  return result;
+}
+
 export async function fetchAgmarknetHistory(filters: MarketFilters): Promise<PriceRecord[]> {
   const apiKey = getAgmarknetApiKey();
   if (!apiKey) throw new Error(`${AGMARKNET_KEY_ENV} is not configured`);
 
   const fetchedAt = new Date().toISOString();
-  let result = await fetchAgmarknetRows(AGMARKNET_VARIETY, apiKey, filters, 60);
-  for (const commodity of marketCommodityVariants(filters.commodity).slice(1)) {
-    if (result.rows.length > 0) break;
-    result = await fetchAgmarknetRows(AGMARKNET_VARIETY, apiKey, { ...filters, commodity }, 60);
-  }
-  return normalizeRows(result.rows, {
-    providerId: "agmarknet_variety",
-    source: "AGMARKNET · Government of India",
-    sourceUpdatedAt: datasetUpdatedAt((result.payload ?? {}) as Record<string, unknown>),
-    fetchedAt,
-  }).filter((record) => matchesMarketFilters(record, filters));
+  const result = await readMatchingVarietyRows(filters, apiKey, fetchedAt, true);
+  return result.records.slice(0, 60);
 }
 
 export async function probeAgmarknet() {
@@ -774,65 +836,7 @@ const agmarknetVariety: Provider = {
 
     const fetchedAt = new Date().toISOString();
 
-    const request = (f: MarketFilters, arrivalDate?: string, limit = AGMARKNET_MAX_RECORDS) =>
-      fetchAgmarknetRows(AGMARKNET_VARIETY, apiKey, f, limit, arrivalDate, deadlineAtMs);
-
-    const commodityAttempts = marketCommodityVariants(filters.commodity);
-    const districtAttempts = filters.district
-      ? marketDistrictVariants(filters.district)
-      : [undefined];
-
-    let payload: unknown = null;
-
-    let statusCode: number | null = null;
-
-    let records: PriceRecord[] = [];
-    let sawRows = false;
-    let sawNormalizedRecords = false;
-
-    for (const commodity of commodityAttempts) {
-      for (const district of districtAttempts) {
-        const response = await request({
-          ...filters,
-          commodity,
-          ...(district ? { district } : {}),
-        });
-
-        payload = response.payload;
-
-        statusCode = response.statusCode;
-
-        sawRows ||= response.rows.length > 0;
-        const normalizedRecords = normalizeRows(response.rows, {
-          providerId: this.id,
-          source: "AGMARKNET · Government of India",
-          sourceUpdatedAt: datasetUpdatedAt((response.payload ?? {}) as { updated_date?: string }),
-          fetchedAt,
-        });
-        sawNormalizedRecords ||= normalizedRecords.length > 0;
-        records = currentMarketRecords(normalizedRecords, filters);
-
-        if (records.length > 0) break;
-      }
-      if (records.length > 0) break;
-    }
-
-    const sourceUpdatedAt = datasetUpdatedAt((payload ?? {}) as { updated_date?: string });
-    if (sawRows && !sawNormalizedRecords) {
-      throw new DataGovRequestError(
-        "invalid_json",
-        "data.gov.in returned no usable market-price records",
-        statusCode ?? undefined,
-      );
-    }
-
-    return {
-      records,
-
-      sourceUpdatedAt,
-
-      statusCode,
-    };
+    return readMatchingVarietyRows(filters, apiKey, fetchedAt, false, deadlineAtMs);
   },
 };
 
@@ -856,47 +860,32 @@ const agmarknetDaily: Provider = {
 
     const fetchedAt = new Date().toISOString();
 
-    // This resource ignores server-side filters, so we strictly match all
-
-    // requested location and crop fields ourselves.
-
-    const url = buildAgmarknetUrl(AGMARKNET_DAILY, apiKey, filters, AGMARKNET_MAX_RECORDS, 0);
-
-    const { payload, statusCode } = await getJson(url, deadlineAtMs);
-
-    const rows = ((payload as { records?: Record<string, unknown>[] }).records ?? []).filter(
-      (row) =>
+    let result: ProviderResult = { records: [], sourceUpdatedAt: null, statusCode: null };
+    const deadline = deadlineAtMs ?? Date.now() + DATA_GOV_REQUEST_BUDGET_MS;
+    for (const commodity of marketCommodityVariants(filters.commodity)) {
+      const response = await fetchAgmarknetRows(
+        AGMARKNET_DAILY, apiKey, { ...filters, commodity }, AGMARKNET_MAX_RECORDS, undefined, deadline,
+      );
+      const rows = response.rows.filter((row) =>
         marketCommodityMatches(pick(row, "commodity"), filters.commodity) &&
         looseEq(pick(row, "state"), filters.state) &&
         (!filters.district || districtEq(pick(row, "district"), filters.district)) &&
         (!filters.market || looseEq(pick(row, "market"), filters.market)),
-    );
-
-    const sourceUpdatedAt = datasetUpdatedAt(payload as { updated_date?: string });
-    const records = normalizeRows(rows, {
-      providerId: this.id,
-
-      source: "AGMARKNET daily snapshot · Government of India",
-
-      sourceUpdatedAt,
-
-      fetchedAt,
-    });
-    if (rows.length > 0 && records.length === 0) {
-      throw new DataGovRequestError(
-        "invalid_json",
-        "data.gov.in returned no usable market-price records",
-        statusCode ?? undefined,
       );
+      const sourceUpdatedAt = datasetUpdatedAt((response.payload ?? {}) as Record<string, unknown>);
+      const records = normalizeRows(rows, {
+        providerId: this.id,
+        source: "AGMARKNET daily snapshot · Government of India",
+        sourceUpdatedAt,
+        fetchedAt,
+      });
+      if (rows.length && !records.length) {
+        throw new DataGovRequestError("invalid_json", "data.gov.in returned no usable market-price records", response.statusCode ?? undefined);
+      }
+      result = { records, sourceUpdatedAt, statusCode: response.statusCode };
+      if (records.length) break;
     }
-
-    return {
-      records,
-
-      sourceUpdatedAt,
-
-      statusCode,
-    };
+    return result;
   },
 };
 
@@ -1227,16 +1216,9 @@ export function normalizeCedaPriceRecords(
     if (!commodity || !date || minPrice == null || maxPrice == null || modalPrice == null)
       return null;
 
-    const actualMarket = pick(row, "market", "mandi");
-    if (options.filters.market && !looseEq(actualMarket, options.filters.market)) return null;
-    if (options.filters.market && !actualMarket) return null;
-
-    const district = pick(row, "district") || options.districtName || "All districts";
-    const market =
-      actualMarket ||
-      (options.districtName
-        ? `${options.districtName} District Average`
-        : `${options.stateName} State Average`);
+    const market = pick(row, "market", "mandi");
+    if (!market || (options.filters.market && !looseEq(market, options.filters.market))) return null;
+    const district = pick(row, "district") || options.districtName || "";
 
     return {
       providerId: options.providerId ?? CEDA_ID,
@@ -1446,7 +1428,10 @@ export async function aggregateMarketPrices(filters: MarketFilters): Promise<Agg
   const successes: { provider: Provider; result: ProviderResult }[] = [];
   const providerDeadlineAtMs = Date.now() + DATA_GOV_REQUEST_BUDGET_MS;
 
-  const runnable = providers.filter((p) => !p.envKey || Boolean(process.env[p.envKey]));
+  // CEDA publishes regional averages. A district comparison needs named mandis.
+  const runnable = providers.filter((p) =>
+    !(filters.district && p.id === CEDA_ID) && (!p.envKey || Boolean(process.env[p.envKey])),
+  );
 
   for (const provider of providers) {
     if (provider.envKey && !process.env[provider.envKey]) {

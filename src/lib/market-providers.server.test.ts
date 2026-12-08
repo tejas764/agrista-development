@@ -5,6 +5,7 @@ import {
   aggregateMarketPrices,
   currentMarketRecords,
   normalizeRows,
+  normalizeCedaPriceRecords,
   providers,
 } from "./market-providers.server";
 import { istToday } from "./market-freshness";
@@ -81,6 +82,19 @@ test("normalizes AGMARKNET source fields without changing crop, district, date, 
     ).length,
     0,
   );
+});
+
+test("district averages cannot appear as a reporting mandi", () => {
+  const rows = [{ cmdty: "Onion", t: "2026-10-24", p_min: 900, p_modal: 1000, p_max: 1200 }];
+  const options = {
+    filters: { commodity: "Onion", state: "Maharashtra", district: "Nashik" },
+    stateName: "Maharashtra",
+    districtName: "Nashik",
+    fetchedAt: "2026-10-25T05:01:00.000Z",
+    sourceUpdatedAt: null,
+  };
+  assert.deepEqual(normalizeCedaPriceRecords(rows, options), []);
+  assert.equal(normalizeCedaPriceRecords([{ ...rows[0], mandi: "APMC Devala" }], options).length, 1);
 });
 
 test("drops malformed AGMARKNET price rows instead of inventing values", () => {
@@ -265,6 +279,9 @@ test("prefers today's district prices and falls back to yesterday's cached price
       result.records.map(({ market, date }) => ({ market, date })),
       [{ market: "APMC Sangamner", date: today }],
     );
+    assert.deepEqual(result.todayRecords.map((row) => row.date), [today]);
+    assert.deepEqual(result.yesterdayRecords.map((row) => row.date), [yesterday]);
+    assert.equal(result.todayAvailable, true);
     assert.ok(requests.length >= 2);
     assert.ok(requests.every((url) => url.startsWith("https://market-test.invalid/")));
 
@@ -290,4 +307,25 @@ test("prefers today's district prices and falls back to yesterday's cached price
     if (originalServiceKey === undefined) delete process.env["SUPABASE_SERVICE_ROLE_KEY"];
     else process.env["SUPABASE_SERVICE_ROLE_KEY"] = originalServiceKey;
   }
+});
+
+test("daily comparison requests Karnataka onions and keeps only Bengaluru city reports", async (t) => {
+  const savedKey = process.env["AGMARKNET_API_KEY"];
+  process.env["AGMARKNET_API_KEY"] = "market-provider-test-key";
+  t.after(() => {
+    if (savedKey === undefined) delete process.env["AGMARKNET_API_KEY"];
+    else process.env["AGMARKNET_API_KEY"] = savedKey;
+  });
+  const base = {
+    state: "Karnataka", district: "Bengaluru", market: "Bengaluru APMC", commodity: "Onion",
+    arrival_date: "08/12/2026", min_price: 1200, modal_price: 1500, max_price: 1900,
+  };
+  t.mock.method(globalThis, "fetch", async (input: URL) => {
+    assert.equal(input.searchParams.get("filters[state]"), "Karnataka");
+    assert.equal(input.searchParams.get("filters[commodity]"), "Onion");
+    return Response.json({ records: [base, { ...base, district: "Bengaluru Rural", market: "Hoskote APMC" }, { ...base, commodity: "Tomato" }] });
+  });
+  const daily = providers.find((provider) => provider.id === "agmarknet_daily")!;
+  const result = await daily.fetch({ commodity: "Onion", state: "Karnataka", district: "Bangalore" });
+  assert.deepEqual(result.records.map((row) => row.market), ["Bengaluru APMC"]);
 });

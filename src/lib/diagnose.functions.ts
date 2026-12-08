@@ -45,6 +45,7 @@ export type SavedDiagnosis = {
   severity: string | null;
   symptoms: string[];
   causes: string[];
+  conditionsFavouring: string[];
   whatItIs: string | null;
   whyItHappens: string | null;
   whatToDoNow: string[];
@@ -273,6 +274,7 @@ export const listCropDiagnoses = createServerFn({ method: "GET" })
           severity: r.severity,
           symptoms: r.symptoms ?? [],
           causes: r.causes ?? [],
+          conditionsFavouring: r.conditions_favouring ?? [],
           whatItIs: r.what_it_is,
           whyItHappens: r.why_it_happens,
           whatToDoNow: r.what_to_do_now ?? [],

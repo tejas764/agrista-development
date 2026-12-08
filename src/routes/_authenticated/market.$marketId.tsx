@@ -62,6 +62,7 @@ const searchSchema = z.object({
   crop: z.string().catch("onion"),
   state: z.string().catch(""),
   district: z.string().catch(""),
+  reportDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_authenticated/market/$marketId")({
@@ -100,7 +101,7 @@ export const Route = createFileRoute("/_authenticated/market/$marketId")({
 function MarketDetailPage() {
   const { t, lang } = useLang();
   const { marketId } = Route.useParams();
-  const { crop: cropId, state: searchState, district: searchDistrict } = Route.useSearch();
+  const { crop: cropId, state: searchState, district: searchDistrict, reportDate } = Route.useSearch();
   const { location } = useLocationContext();
 
   const effectiveDistrict = searchDistrict || location?.district || "";
@@ -132,8 +133,11 @@ function MarketDetailPage() {
     staleTime: 10 * 60 * 1000,
   });
 
-  const activeRecord = todayQuery.data?.records[0];
-  const points = (historyQuery.data?.points ?? []).slice(-14);
+  const reports = todayQuery.data;
+  const activeRecord = reportDate
+    ? [...(reports?.todayRecords ?? []), ...(reports?.yesterdayRecords ?? [])].find((row) => row.date === reportDate)
+    : reports?.records[0];
+  const points = (historyQuery.data?.points ?? []).filter((point) => !reportDate || point.date <= reportDate).slice(-14);
   const chartData = points.map((point) => ({
     label: formatIstDate(point.date).slice(0, 6),
     price: point.modal,
@@ -205,7 +209,7 @@ function MarketDetailPage() {
   const handleShareWhatsApp = () => {
     const formattedDate = formatIstDate(activeRecord.date);
     const cropDisplay = `${crop.name[lang]} (${crop.commodity})`;
-    const varietyDisplay = activeRecord.variety ?? "FAQ / Standard";
+    const varietyDisplay = activeRecord.variety ?? "Not reported";
     const shareUrl =
       typeof window !== "undefined"
         ? window.location.href
@@ -400,7 +404,7 @@ function MarketDetailPage() {
                     <strong className="text-foreground">{crop.name[lang]}</strong> ({crop.commodity})
                   </span>
                   <span>·</span>
-                  <span>Variety: <strong className="text-foreground">{activeRecord.variety ?? "FAQ"}</strong></span>
+                  <span>Variety: <strong className="text-foreground">{activeRecord.variety ?? "Not reported"}</strong></span>
                   <span>·</span>
                   <span className="flex items-center gap-1 text-muted-foreground/80">
                     <Calendar className="size-3 text-muted-foreground" />
