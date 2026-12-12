@@ -1,50 +1,57 @@
-# AgriVista Development
+# AgriVista
 
-AgriVista helps farmers compare mandi prices, estimate transport costs, and plan around local weather. It brings market data and government schemes into one interface in English, Marathi, and Hindi.
+AgriVista helps Indian farmers decide where to sell a harvest. A distant mandi can offer a higher price per quintal while a nearby one leaves the farmer with more money after the trip. AgriVista compares those outcomes using reported market prices, the quantity for sale, and estimated selling costs.
 
-## What you can use
+The dashboard opens in guest mode and supports English, Marathi, and Hindi. Crop, location, language, and accessibility preferences stay in the browser.
 
-- **Market comparison** Browse crops, compare reported APMC prices, and estimate net proceeds after transport.
-- **Farm weather** Use GPS or select a location to see current conditions and forecasts.
-- **Government schemes** Browse agricultural programs and open their official portals.
-- **Local preferences** Save crops, location, language, and accessibility preferences in the browser.
+## Compare mandis
 
-This development build opens in guest mode. Sign-in and password recovery are paused along with profiles, notifications, AgriVista AI, crop diagnosis, resource sharing, and the admin console. Guest preferences stay on the device.
+1. Choose a crop and location. Check the reporting date alongside each market’s minimum, maximum, and modal price.
+2. Enter the quantity in quintals and adjust the transport rate and mandi charges to match the planned sale.
+3. Sort by distance, price, or estimated net proceeds. Open a market to inspect its reported prices and available price history.
 
-## Brand and crop imagery
+| Calculation | Method |
+| --- | --- |
+| Gross proceeds | Reported modal price in ₹ per quintal × quantity in quintals |
+| Estimated transport | Approximate one-way road distance × 2 × transport rate in ₹ per km, rounded to the nearest rupee |
+| Estimated net proceeds | Gross proceeds − estimated transport − commission and handling charges |
 
-The [AgriVista mark](public/agrivista-mark.svg) follows the field-and-sun artwork in the [AgriVista brand component](https://github.com/tejas764/AgriVista/blob/main/apps/web/src/components/brand-mark.tsx). The web, install and Android icons use the same artwork.
+Distance is estimated from coordinates. A market needs a transport estimate before AgriVista can calculate net proceeds. Prices carry the source’s reporting date, and the dashboard shows when usable records are unavailable.
 
-The built-in image generator produced the [paddy field](public/paddy-field-1200.webp) and [18 crop illustrations](public/crops/). The field prompt called for ripening, branching rice panicles in an Indian paddy at sunrise. The catalogue prompts called for isolated harvest specimens on warm ivory, grouped into produce, grains, and pulses or oilseeds, with a separate green chilli image. Each WebP uses its catalogue crop ID.
+## Weather and government schemes
+
+Use GPS or select a location to see current conditions and forecasts. The schemes directory links agricultural programs to their official portals. Account workflows, notifications, AI assistance, crop diagnosis, resource sharing, and administration are paused in this guest build.
 
 ## Run locally
 
-Install Git and Node.js 24, then open a terminal in the cloned `agrista-development` directory.
+With Git and Node.js 24 installed, run:
 
 ```sh
+git clone https://github.com/tejas764/agrista-development.git
+cd agrista-development
 npm ci
 npm run dev -- --host 127.0.0.1 --port 3000
 ```
 
-Open `http://127.0.0.1:3000`. Use **Open dashboard** to open the dashboard. Guest mode starts without Supabase credentials.
+Open [the local app](http://127.0.0.1:3000) and select **Open dashboard**. Guest mode runs without Supabase credentials.
 
 ## Configure data sources
 
-Copy [`.env.example`](.env.example) to `.env.local` to enable provider integrations. Configure preview and production environments on the hosting platform.
+Set local integration variables in `.env.local`. Set preview and production variables separately on the hosting platform.
 
 | Variable | Purpose |
 | --- | --- |
-| `AGMARKNET_API_KEY` | Server-side key for the official mandi-price feed on data.gov.in. |
-| `MET_NORWAY_USER_AGENT` | App identification and an operational contact for the optional MET Norway forecast fallback. |
-| `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` | Supabase project settings for account workflows. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only credential for database integrations and administrative functions. |
-| `VITE_SITE_URL` | Optional deployment origin for canonical URLs and link previews. |
+| `AGMARKNET_API_KEY` | Server-side access to reported mandi prices on data.gov.in |
+| `MET_NORWAY_USER_AGENT` | Application identifier and operational contact for the optional MET Norway fallback to Open-Meteo |
+| `VITE_SITE_URL` | Optional deployment origin for canonical URLs and link previews |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Project settings for database-backed account workflows |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only access for privileged database operations |
 
-Use a separate Supabase project for this repository. Apply the migrations in [`supabase/migrations/`](supabase/migrations) when setting up database-backed features. Keep provider credentials and service-role keys in server-side environment variables.
+For database-backed development, use a separate Supabase project and apply the [migrations](supabase/migrations/). The [access switch](src/lib/access.ts) controls guest mode. Configure the project and authentication callback URLs before enabling account access. Keep provider and service-role credentials on the server. [MET Norway identification requirements](https://api.met.no/doc/FAQ)
 
-Prices use the source's reporting date. The dashboard shows an unavailable state when there are no usable records. Weather uses Open-Meteo with an optional MET Norway fallback. [MET Norway API identification requirements](https://api.met.no/doc/FAQ)
+## Development
 
-## Develop
+The web app uses React, TypeScript, TanStack Start, Vite, and Tailwind CSS. Start with the [market comparison screen](src/routes/_authenticated/markets.tsx), [transport calculation](src/lib/transport.ts), or [market data provider](src/lib/market-providers.server.ts). The Android package has a separate [build and signing guide](android/README.md).
 
 ```sh
 npm run build
@@ -52,8 +59,6 @@ npm run lint
 npm exec --yes --package=tsx -- tsx --test 'src/lib/*.test.ts'
 ```
 
-The web app uses React, TypeScript, TanStack Start, Vite, and Tailwind CSS. Routes are in [`src/routes/`](src/routes), shared UI is in [`src/components/`](src/components), and provider integrations are in [`src/lib/`](src/lib).
+## Artwork
 
-The temporary login switch is in [`src/lib/access.ts`](src/lib/access.ts). When account development resumes, configure the Supabase project and callback URLs, then enable `LOGIN_ENABLED`. Account APIs enforce authentication on the server.
-
-[Android build and signing instructions](android/README.md)
+The [AgriVista mark](public/agrivista-mark.svg) adapts the [original field-and-sun design](https://github.com/tejas764/AgriVista/blob/main/apps/web/src/components/brand-mark.tsx) for the web and Android icons. The [paddy field](public/paddy-field-1200.webp) and [crop illustrations](public/crops/) are generated artwork.
