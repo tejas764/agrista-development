@@ -1,12 +1,12 @@
-# Screenshots
+<h1 align="center"><img src="../public/agrivista-mark.svg" width="34" height="34" alt=""> &nbsp;Screenshots</h1>
 
 <p align="center">
   <a href="../README.md">README</a> &nbsp;·&nbsp; <strong>Screenshots</strong> &nbsp;·&nbsp; <a href="product-tour.md">Product tour</a> &nbsp;·&nbsp; <a href="market-calculations.md">Market calculations</a> &nbsp;·&nbsp; <a href="developer-guide.md">Developer guide</a>
 </p>
 
-**AgriVista on desktop** · [Landing page](#landing-page) / [Farm dashboard](#farm-dashboard) / [Weather and assistant](#weather-and-assistant)
+[Landing page](#landing-page) / [Farm dashboard](#farm-dashboard) / [Weather and assistant](#weather-and-assistant)
 
-Follow a farmer’s journey from choosing a crop to reading the local price report and checking conditions for the trip. Select any screenshot for the full-resolution view.
+Select a screen to view the original desktop capture. The dashboard and weather panels show the figures recorded in that session.
 
 ## Landing page
 
@@ -16,11 +16,7 @@ Follow a farmer’s journey from choosing a crop to reading the local price repo
 
 ## Farm dashboard
 
-**Bengaluru APMC · Onion · 9 December 2026**
-
-| Minimum per quintal | Modal per quintal | Maximum per quintal |
-| --- | --- | --- |
-| ₹3,000 | **₹4,000** | ₹4,500 |
+![Bengaluru APMC onion report, 9 December 2026. Minimum ₹3,000, modal ₹4,000 and maximum ₹4,500 per quintal.](images/market-report.webp)
 
 One mandi reported that day, so the district average also reads ₹4,000. The ₹1,500 price spread is the difference between the maximum and minimum. **Compare all markets** opens the comparison workflow, and **Change location** sets a different starting point.
 

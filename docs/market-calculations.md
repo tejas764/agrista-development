@@ -1,4 +1,4 @@
-# Market calculations
+<h1 align="center"><img src="../public/agrivista-mark.svg" width="34" height="34" alt=""> &nbsp;Market calculations</h1>
 
 <p align="center">
   <a href="../README.md">README</a> &nbsp;·&nbsp; <a href="screenshots.md">Screenshots</a> &nbsp;·&nbsp; <a href="product-tour.md">Product tour</a> &nbsp;·&nbsp; <strong>Market calculations</strong> &nbsp;·&nbsp; <a href="developer-guide.md">Developer guide</a>
@@ -16,7 +16,13 @@ AgriVista estimates the proceeds from a particular load. The comparison starts w
 
 ## How far is an extra trip worth?
 
-At the default vehicle rate of ₹35/km, an extra 10 km each way costs ₹700 for the round trip. For a 10-quintal load with mandi charges set to zero, the farther market would need to pay ₹70 more per quintal to break even. This example illustrates the transport calculation. Reported prices in the dashboard come from market records.
+> **₹70 more per quintal** is the break-even price difference for this example trip.
+
+| Extra distance | Extra transport cost | Load | Price increase needed |
+| --- | --- | --- | --- |
+| 10 km each way | 20 km × ₹35/km = ₹700 | 10 quintals | ₹700 ÷ 10 = **₹70/quintal** |
+
+This example assumes zero mandi charges. To see how an actual market record presents the minimum, modal, and maximum prices, open the [illustrated onion report](screenshots.md#farm-dashboard).
 
 ## Reading a comparison
 

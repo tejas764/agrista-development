@@ -1,4 +1,4 @@
-# Developer guide
+<h1 align="center"><img src="../public/agrivista-mark.svg" width="34" height="34" alt=""> &nbsp;Developer guide</h1>
 
 <p align="center">
   <a href="../README.md">README</a> &nbsp;·&nbsp; <a href="screenshots.md">Screenshots</a> &nbsp;·&nbsp; <a href="product-tour.md">Product tour</a> &nbsp;·&nbsp; <a href="market-calculations.md">Market calculations</a> &nbsp;·&nbsp; <strong>Developer guide</strong>

@@ -10,11 +10,13 @@ AgriVista helps farmers in India decide where to sell a harvest. Compare the pri
 
 <table>
 <tr>
-<td width="33%" align="center"><a href="docs/screenshots.md#landing-page"><img src="docs/images/landing.png" alt="Paddy field and crop selection on the landing page"><br><strong>Choose a crop</strong></a></td>
-<td width="33%" align="center"><a href="docs/screenshots.md#farm-dashboard"><img src="docs/images/farm-dashboard.png" alt="Bengaluru onion prices on the farm dashboard"><br><strong>Read a market report</strong></a></td>
-<td width="33%" align="center"><a href="docs/screenshots.md#weather-and-assistant"><img src="docs/images/weather-assistant.png" alt="Local weather conditions beside the assistant panel"><br><strong>Check the weather</strong></a></td>
+<td width="33%" align="center"><a href="docs/screenshots.md#landing-page"><img src="docs/images/preview-landing.webp" alt="Paddy entry on the AgriVista landing page"><br><strong>Choose a crop</strong></a></td>
+<td width="33%" align="center"><a href="docs/screenshots.md#farm-dashboard"><img src="docs/images/preview-dashboard.webp" alt="Bengaluru onion prices on the farm dashboard"><br><strong>Read a market report</strong></a></td>
+<td width="33%" align="center"><a href="docs/screenshots.md#weather-and-assistant"><img src="docs/images/preview-weather.webp" alt="Bengaluru weather card with temperature, humidity, wind and rain"><br><strong>Check the weather</strong></a></td>
 </tr>
 </table>
+
+[Open the full screenshot gallery →](docs/screenshots.md)
 
 ## Choosing a mandi
 
