@@ -1,7 +1,7 @@
 # Developer guide
 
 <p align="center">
-  <a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="product-tour.md">Product tour</a> &nbsp;·&nbsp; <a href="market-calculations.md">Market calculations</a> &nbsp;·&nbsp; <strong>Developer guide</strong>
+  <a href="../README.md">README</a> &nbsp;·&nbsp; <a href="screenshots.md">Screenshots</a> &nbsp;·&nbsp; <a href="product-tour.md">Product tour</a> &nbsp;·&nbsp; <a href="market-calculations.md">Market calculations</a> &nbsp;·&nbsp; <strong>Developer guide</strong>
 </p>
 
 ## Run locally

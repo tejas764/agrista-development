@@ -1,7 +1,7 @@
 # Market calculations
 
 <p align="center">
-  <a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="product-tour.md">Product tour</a> &nbsp;·&nbsp; <strong>Market calculations</strong> &nbsp;·&nbsp; <a href="developer-guide.md">Developer guide</a>
+  <a href="../README.md">README</a> &nbsp;·&nbsp; <a href="screenshots.md">Screenshots</a> &nbsp;·&nbsp; <a href="product-tour.md">Product tour</a> &nbsp;·&nbsp; <strong>Market calculations</strong> &nbsp;·&nbsp; <a href="developer-guide.md">Developer guide</a>
 </p>
 
 AgriVista estimates the proceeds from a particular load. The comparison starts with a reported mandi price and deducts the costs of selling that load. Farm production costs fall outside this calculation.

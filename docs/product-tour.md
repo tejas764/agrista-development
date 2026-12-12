@@ -1,7 +1,7 @@
 # Product tour
 
 <p align="center">
-  <a href="../README.md">Overview</a> &nbsp;·&nbsp; <strong>Product tour</strong> &nbsp;·&nbsp; <a href="market-calculations.md">Market calculations</a> &nbsp;·&nbsp; <a href="developer-guide.md">Developer guide</a>
+  <a href="../README.md">README</a> &nbsp;·&nbsp; <a href="screenshots.md">Screenshots</a> &nbsp;·&nbsp; <strong>Product tour</strong> &nbsp;·&nbsp; <a href="market-calculations.md">Market calculations</a> &nbsp;·&nbsp; <a href="developer-guide.md">Developer guide</a>
 </p>
 
 ## Plan a sale
