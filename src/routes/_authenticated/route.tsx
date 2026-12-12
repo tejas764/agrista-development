@@ -59,7 +59,7 @@ function AuthenticatedLayout() {
         <div aria-hidden="true" className="bottom-nav-scroll-glass" />
         <BottomNav />
       </div>
-      {LOGIN_ENABLED && <AgriVistaAILauncher />}
+      <AgriVistaAILauncher />
     </ShellContext.Provider>
   );
 }

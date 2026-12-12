@@ -360,16 +360,14 @@ export const Route = createFileRoute("/api/chat")({
           const token = authorization?.startsWith("Bearer ")
             ? authorization.slice("Bearer ".length).trim()
             : "";
-          if (!token) return new Response("Authentication is required", { status: 401 });
 
           const { createUserSupabaseClient } =
             await import("@/integrations/supabase/user-client.server");
-          const supabase = createUserSupabaseClient(token);
-          const { data: authData, error: authError } = await supabase.auth.getUser(token);
-          if (authError || !authData.user) {
+          const supabase = token ? createUserSupabaseClient(token) : null;
+          const authenticatedUserId = supabase ? (await supabase.auth.getUser(token)).data.user?.id : undefined;
+          if (authorization && !authenticatedUserId) {
             return new Response("Authentication is required", { status: 401 });
           }
-          const authenticatedUserId = authData.user.id;
 
           const body = (await request.json()) as ChatBody;
 
@@ -424,7 +422,7 @@ export const Route = createFileRoute("/api/chat")({
               }
             | undefined;
           let savedPhotoUnavailable = false;
-          if (wantsSavedPhoto) {
+          if (wantsSavedPhoto && supabase && authenticatedUserId) {
             const asksForYesterday = /\byesterday\b/i.test(latestUserText);
             const asksToCompare =
               /\bcompare\b/i.test(latestUserText) &&
@@ -552,7 +550,7 @@ export const Route = createFileRoute("/api/chat")({
           const result = streamText({
             model: groq(savedPhotoContext ? "qwen/qwen3.8-27b" : "openai/gpt-oss-120b"),
 
-            system: `${systemPrompt(lang, location)}${
+            system: `${systemPrompt(lang, location)}${authenticatedUserId ? "" : "\nGuest mode: saved photos and diagnosis history are unavailable."}${
               wantsSavedPhoto && savedPhotoUnavailable
                 ? "\nOne or more requested saved photos could not be opened. Inspect only the image(s) actually attached. Do not claim to have seen a missing image or compare scans unless both images are attached; explain the limitation and use saved text records only where available."
                 : ""
@@ -567,7 +565,7 @@ export const Route = createFileRoute("/api/chat")({
             tools: {
               browser_search: groq.tools.browserSearch({}) as never,
 
-              get_crop_diagnosis_history: tool({
+              ...(supabase && authenticatedUserId ? { get_crop_diagnosis_history: tool({
                 description:
                   "Use only when the authenticated farmer asks about their own latest or previous crop disease photo scans, a past diagnosis, or its advice. Retrieve saved records; never infer or invent a scan.",
                 inputSchema: z.object({
@@ -647,7 +645,7 @@ export const Route = createFileRoute("/api/chat")({
                         : "These are the farmer's saved photo interpretations. They are not laboratory confirmations.",
                   };
                 },
-              }),
+              }) } : {}),
 
               get_mandi_prices: tool({
                 description:
