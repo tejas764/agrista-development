@@ -1,25 +1,42 @@
-<p align="center"><img src="public/agrivista-mark.svg" width="72" alt=""></p>
-<h1 align="center">AgriVista</h1>
+<h1 align="center"><img src="docs/images/agrivista-cover.jpg" width="100%" alt="AgriVista — Find the right mandi for your crop"></h1>
 
 <p align="center">
   <strong>README</strong> &nbsp;·&nbsp; <a href="docs/screenshots.md">Screenshots</a> &nbsp;·&nbsp; <a href="docs/product-tour.md">Product tour</a> &nbsp;·&nbsp; <a href="docs/market-calculations.md">Market calculations</a> &nbsp;·&nbsp; <a href="docs/developer-guide.md">Developer guide</a>
 </p>
 
-**Where should a farmer sell a harvest?** AgriVista compares reported mandi prices with the cost of getting a crop to market. Farmers can see which market is closest, which reports the highest price per quintal, and which offers the highest estimated proceeds for their load.
+AgriVista helps farmers in India decide where to sell a harvest. Compare the price a mandi reports with the cost of getting there, then check local weather before setting out. The guest dashboard is available in **English, मराठी, and हिन्दी**, and saves preferences in the browser.
 
-| Explore | What you’ll find |
+## Inside AgriVista
+
+<table>
+<tr>
+<td width="33%" align="center"><a href="docs/screenshots.md#landing-page"><img src="docs/images/landing.png" alt="Paddy field and crop selection on the landing page"><br><strong>Choose a crop</strong></a></td>
+<td width="33%" align="center"><a href="docs/screenshots.md#farm-dashboard"><img src="docs/images/farm-dashboard.png" alt="Bengaluru onion prices on the farm dashboard"><br><strong>Read a market report</strong></a></td>
+<td width="33%" align="center"><a href="docs/screenshots.md#weather-and-assistant"><img src="docs/images/weather-assistant.png" alt="Local weather conditions beside the assistant panel"><br><strong>Check the weather</strong></a></td>
+</tr>
+</table>
+
+## Choosing a mandi
+
+A higher price per quintal can still leave a farmer with less money after transport. AgriVista shows three ways to compare the same load.
+
+| When you want to know… | Look at… |
 | --- | --- |
-| [Screenshots](docs/screenshots.md) | See the landing page, read a Bengaluru onion market report, and explore the weather screen with the assistant panel open. |
-| [Product tour](docs/product-tour.md) | Follow a crop from the dashboard to a mandi comparison, then check the forecast before the trip. |
-| [Market calculations](docs/market-calculations.md) | See how quantity, distance, transport rate, and mandi charges affect the estimate. |
-| [Developer guide](docs/developer-guide.md) | Run the guest dashboard locally, connect data providers, and find the code behind the comparison. |
+| Which market is closest? | Estimated one-way distance from the selected location. |
+| Which market reported the highest price? | The modal price for the crop, its reporting date, and the range between minimum and maximum prices. |
+| Which trip leaves the most money? | Estimated sale proceeds after round-trip transport and mandi charges for the entered quantity. |
 
-The dashboard supports English, Marathi, and Hindi. Guest preferences stay in the browser.
+Prices are quoted in rupees per quintal (100 kg). For a worked example of when a longer trip pays off, see [Market calculations](docs/market-calculations.md).
 
-## Reading a market report
+## Explore the project
 
-Prices are quoted in rupees per quintal (100 kg). The reporting date tells you when the market recorded those prices. Before comparing returns, check the crop, location, load size, and transport rate. The [dashboard screenshot](docs/screenshots.md#farm-dashboard) shows how to read the range when only one mandi has reported.
+- [Product tour](docs/product-tour.md) — follow a sale from crop selection through market comparison, or explore weather and government schemes.
+- [Developer guide](docs/developer-guide.md) — run the guest dashboard locally and configure market and weather providers.
+- [Contributing](CONTRIBUTING.md) — find the market-data conventions and checks for reviewing a change.
 
-## Artwork
+<details>
+<summary>Artwork credits</summary>
 
 The [AgriVista mark](public/agrivista-mark.svg) adapts the [original field-and-sun design](https://github.com/tejas764/AgriVista/blob/main/apps/web/src/components/brand-mark.tsx) for the web and Android icons. The [paddy field](public/paddy-field-1200.webp) and [crop illustrations](public/crops/) are generated artwork.
+
+</details>
